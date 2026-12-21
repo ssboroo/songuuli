@@ -93,23 +93,27 @@ class Workspaces(unittest.TestCase):
         b["checks"][0][4]=b["checks"][0][5]
         self.save(self.editor,1,422,b)
 
-    def test_billing(self):
-        import operations, services
-        with server.database() as db:
-            uid=operations.invoice(db,"uno",100,services.today(),"Sample")
-            with self.assertRaises(ValueError):
-                operations.settle(db,"dos",uid)
-            operations.settle(db,"uno",uid)
-        for key in (self.other,self.editor,self.viewer):
-            self.assertEqual(self.call("tools",key)["invoices"],[])
-        self.assertTrue(self.call("tools",self.owner)["invoices"][0]["paid"])
+    def test_free_access(self):
+        import os
+        from unittest.mock import patch
+        self.save(self.owner)
+        self.call("publish/1",self.owner,{})
+        with patch.dict(os.environ,OPENAI_API_KEY="test",ENABLE_PAID_AI="0"),patch("services.httpx.post") as send:
+            self.assertEqual(self.call("public/uno")["data"],sample())
+            self.assertEqual(self.call("public/uno/daily")["rev"],1)
+            for key in (self.owner,self.editor,self.viewer):
+                config=self.call("tools",key)
+                self.assertFalse(config["ai"])
+                self.assertNotIn("invoices",config)
+            self.call("analysis/1",self.owner,{},503)
+            send.assert_not_called()
 
     def test_ai(self):
         import os,json
         from unittest.mock import patch
         self.save(self.owner)
         self.call("analysis/1",self.editor,{},403)
-        with patch.dict(os.environ,OPENAI_API_KEY="test"),patch("services.httpx.post") as request:
+        with patch.dict(os.environ,OPENAI_API_KEY="test",ENABLE_PAID_AI="1"),patch("services.httpx.post") as request:
             request.return_value.json.return_value={"status":"completed","output":[
                 {"content":[{"type":"output_text","text":"Тайлан"}]}]}
             for _ in range(2):

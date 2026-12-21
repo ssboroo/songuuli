@@ -54,7 +54,7 @@ textarea{border:1px solid #bac7da;border-radius:8px;padding:10px;font:14px Arial
 <style>td,th{padding:14px 9px;border-bottom:1px solid #e4eaf3}th{background:#f5f8fc;color:#526783}td:first-child{text-align:left}td button{padding:4px;color:#2659cb}td:nth-child(2){font-size:19px;font-weight:bold}</style>
 <div class="grid charts"><div class=card><h2>Нэр дэвшигчдийн зардал</h2><small>Нэр дээр дарж зарын задаргааг үзнэ үү.</small><div id=bars></div></div><div class=card><h2>Платформын эзлэх хувь</h2><div id=pie></div></div></div>
 <div class=card style="margin-top:20px"><h2>Зардлын дүгнэлт</h2><p id=summary></p><small>Зөвхөн оруулсан заруудыг тооцсон. Сонгуулийн нийт зардлыг илэрхийлэхгүй.</small></div>
-</div><footer class=row><button onclick="method()">Эх сурвалж ба аргачлал</button><button class=editOnly onclick="upload()">Өгөгдөл оруулах</button><button id=reset onclick="clearLocal()">Локал багцыг арилгах</button></footer></main>
+</div><footer class=row><p style="width:100%;margin:0 0 4px"><b>Үнэгүй үйлчилгээ</b> · Нийтийн тайланг бүртгэлгүй үзэж, татаж авах боломжтой.</p><button onclick="method()">Эх сурвалж ба аргачлал</button><button class=editOnly onclick="upload()">Өгөгдөл оруулах</button><button id=reset onclick="clearLocal()">Локал багцыг арилгах</button></footer></main>
 <dialog id=modal><button class=push onclick="modal.close()">Хаах ×</button><div id=content></div></dialog>
 <script>
 const repeat=(n,f)=>Array.from({length:n},(_,i)=>f(i)).join('')
@@ -415,7 +415,7 @@ function dayResult(){
 }
 async function toolsPage(){
  const root=$('panel')
- if(!team){root.innerHTML=card('Өгөгдлийн холболт','<p>Багийн орчинд Meta зар хайх, нийт зардлын AI тайлбар гаргах, нэхэмжлэх харах боломжтой.</p><button onclick="login()">Нэвтрэх</button>');return}
+ if(!team){root.innerHTML=card('Өгөгдлийн холболт','<p>Нийтийн тайлан, шинжилгээ, татаж авах боломж бүгд үнэгүй. Багийн орчинд нэмэлт эх сурвалж холбож болно.</p><button onclick="login()">Нэвтрэх</button>');return}
  root.textContent='Төлөв шалгаж байна…'
  try{
  const config=await api('tools')
@@ -423,7 +423,7 @@ async function toolsPage(){
  const owner=team.role==='owner'
  const aiAllowed=config.ai&&loadedRev&&!dirty&&data.length>0
  root.innerHTML=card('Meta Ad Library · Монгол','<p>2027 оны 1, 2 дугаар сард эхэлсэн улс төр, нийгмийн асуудлын зарыг хайна. Хайлтын үр дүнг нэр дэвшигчид автоматаар оноохгүй. Үндсэн зарын зардалд нэмэхгүй.</p>'+(team.role==='viewer'?'Редакторын эрх шаардлагатай.':config.meta?'<div class=row><input type=search id=metaQuery placeholder="Хуудас, нэр, түлхүүр үг" maxlength=100><button class=primary onclick="metaSearch()">Хайх</button></div><div id=metaResults></div>':'<p class=badge>Meta API түлхүүр тохируулаагүй</p><a href="https://www.facebook.com/ads/library/" target="_blank" rel="noreferrer">Зарын сан нээх ↗</a>'))+
- (owner?card('AI тайлбар · v'+loadedRev,'<p>OpenAI руу платформ бүрийн зарын тоо, нийлбэр дүн, харагдалттай зарын тоог илгээнэ. Тайлбар нийтэд харагдахгүй. API ашиглалтын төлбөр гарч болно.</p>'+(aiAllowed?'<button id=askAI onclick="askSummary()">Тайлбар авах</button>':'<small>'+(config.ai?'Зартай хувилбарыг эхлээд хадгална уу.':'OpenAI API түлхүүр тохируулаагүй.')+'</small>')+'<p id=aiText></p>')+card('Үйлчилгээний нэхэмжлэх','<p>Төлбөрийг оператор гараар тулган баталгаажуулна. Автоматаар мөнгө суутгахгүй.</p>'+(config.invoices.length?table(['Дугаар','Үйлчилгээ','Төлөх өдөр','Дүн','Төлөв'],config.invoices.map(r=>[esc(r.id),esc(r.description),esc(r.due),fmt(r.amount),r.paid?'Төлсөн · '+esc(r.paid):'Хүлээгдэж буй'])):'Нэхэмжлэх алга.')):'')
+ (owner&&config.ai?card('Нэмэлт AI тайлбар · v'+loadedRev,'<p>Энэ холболтыг серверийн админ тусад нь идэвхжүүлсэн. OpenAI руу зөвхөн платформын нэгтгэл илгээнэ. API зардлыг үйлчилгээний түлхүүр эзэмшигч хариуцна.</p>'+(aiAllowed?'<button id=askAI onclick="askSummary()">Тайлбар авах</button>':'<small>Зартай хувилбарыг эхлээд хадгална уу.</small>')+'<p id=aiText></p>'):'')
  }catch(e){if(current===11)root.textContent=e.message}
 }
 async function askSummary(){

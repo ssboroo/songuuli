@@ -5,6 +5,7 @@ services:
     environment:
       META_ACCESS_TOKEN: ${META_ACCESS_TOKEN:-}
       META_GRAPH_VERSION: ${META_GRAPH_VERSION:-v27.0}
+      ENABLE_PAID_AI: ${ENABLE_PAID_AI:-0}
       OPENAI_API_KEY: ${OPENAI_API_KEY:-}
       OPENAI_MODEL: ${OPENAI_MODEL:-gpt-4.1-mini}
     volumes: [data:/data]

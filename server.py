@@ -24,9 +24,6 @@ CREATE TABLE IF NOT EXISTS daily(
  space TEXT,rev INTEGER,day TEXT,body TEXT,PRIMARY KEY(space,rev,day));
 CREATE TABLE IF NOT EXISTS summaries(
  space TEXT,rev INTEGER,body TEXT,PRIMARY KEY(space,rev));
-CREATE TABLE IF NOT EXISTS invoices(
- id TEXT PRIMARY KEY,space TEXT,amount INTEGER,due TEXT,paid TEXT,description TEXT);
-
 CREATE TABLE IF NOT EXISTS spaces(
  id TEXT PRIMARY KEY, title TEXT NOT NULL, published INTEGER, head INTEGER DEFAULT 0);
 CREATE TABLE IF NOT EXISTS members(
@@ -276,13 +273,9 @@ def recent(space:str):
 @app.get("/api/tools")
 def tools_status(request:Request):
     with database() as db:
-        u=member(db,request)
-        invoices=[]
-        if u["role"]=="owner":
-            invoices=list(map(dict,db.execute("""SELECT id,amount,due,paid,description
-                FROM invoices WHERE space=? ORDER BY rowid DESC LIMIT 24""",(u["space"],))))
-        return dict(meta=bool(os.getenv("META_ACCESS_TOKEN")),ai=bool(os.getenv("OPENAI_API_KEY")),
-                    invoices=invoices)
+        member(db,request)
+        return dict(meta=bool(os.getenv("META_ACCESS_TOKEN")),
+                    ai=bool(os.getenv("OPENAI_API_KEY")) and os.getenv("ENABLE_PAID_AI")=="1")
 
 @app.get("/api/meta")
 def search_ads(request:Request,q:str):
@@ -295,6 +288,7 @@ def search_ads(request:Request,q:str):
 def summarize(rev:int,request:Request):
     with database() as db:
         u=member(db,request,("owner",))
+        require(os.getenv("ENABLE_PAID_AI")=="1",503)
         data=snapshot(db,u["space"],rev)["data"]
         saved=db.execute("SELECT body FROM summaries WHERE space=? AND rev=?",
                          (u["space"],rev)).fetchone()
