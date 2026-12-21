@@ -43,7 +43,13 @@ textarea{border:1px solid #bac7da;border-radius:8px;padding:10px;font:14px Arial
 #notice{color:#844e14;background:#fff6e5;padding:12px 16px;border-radius:10px;font-size:14px;line-height:1.55}
 @media(max-width:600px){nav{height:62px}nav button{padding:7px}#tabs{flex-wrap:wrap}#tabs button{font-size:12px;padding:9px}#stats{grid-template-columns:1fr 1fr}#stats .metric:first-child{grid-column:span 2}.metric{gap:7px}.icon{padding:7px}.card{min-width:0}h1{font-size:26px}.filters .badge{margin:0}#panel .row>*{max-width:100%}}
 </style>
-<div id=notice></div><div id=tabs></div><div id=panel></div><div id=overview>
+<style>
+#tabs{flex-wrap:wrap}#tabs button{font-size:13px;padding:11px 8px}
+#tabs button.active{box-shadow:0 3px 8px #164baa22}
+#panel a{overflow-wrap:anywhere}#panel .badge{display:inline-block}
+#panel h2{line-height:1.35;overflow-wrap:anywhere}
+@media(max-width:680px){#tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}#tabs button{font-size:12px;white-space:normal;padding:7px 3px;min-height:41px}}
+</style><div id=notice></div><div id=tabs></div><div id=panel></div><div id=overview>
 <div id=stats class=grid></div><div id=trend></div><section class=card style="margin-top:20px"><div class=row><h2>Нэр дэвшигчдийн рейтинг</h2><button class="push editOnly" onclick="entry('poll')">Судалгаа оруулах</button></div><p id=sourceInfo></p><div style="overflow:auto"><table style="border-collapse:collapse;white-space:nowrap;width:100%;text-align:right;font-size:14px"><thead><tr><th style="text-align:left">Нэр дэвшигч</th><th>Дэмжлэг ↓</th><th>Өөрчлөлт</th><th>Зар</th><th>Зардал</th><th>Нэг зарын дундаж</th></tr></thead><tbody id=ranking></tbody></table></div><p><small>Өөрчлөлтийг өмнөх судалгаатай харьцуулж хувийн нэгжээр үзүүлэв. Дээрх шүүлтүүр зөвхөн зарын мэдээлэлд үйлчилнэ.</small></p></section>
 <style>td,th{padding:14px 9px;border-bottom:1px solid #e4eaf3}th{background:#f5f8fc;color:#526783}td:first-child{text-align:left}td button{padding:4px;color:#2659cb}td:nth-child(2){font-size:19px;font-weight:bold}</style>
 <div class="grid charts"><div class=card><h2>Нэр дэвшигчдийн зардал</h2><small>Нэр дээр дарж зарын задаргааг үзнэ үү.</small><div id=bars></div></div><div class=card><h2>Платформын эзлэх хувь</h2><div id=pie></div></div></div>
@@ -86,8 +92,8 @@ function show(html){content.innerHTML=html;if(!modal.open)modal.showModal();moda
 function detail(i){let [n,a]=groups[i];show('<h2>'+esc(n)+'</h2>'+badge.textContent+'<p>'+a.length+' зар • '+fmt(sum(a))+'</p>'+a.map(r=>'<hr>'+r[2]+' · '+r[1]+' · '+fmt(r[3])+(demo?'':' <a rel="noopener noreferrer" target="_blank" rel="noopener noreferrer" href="'+esc(r[4])+'">Эх сурвалж ↗</a>')).join(''))}
 function method(){show('<h2>Эх сурвалж ба аргачлал</h2><p>Жишээ горим дахь бүх нэр, зар, дүн зохиомол. Бодит зар автоматаар татахгүй. <a href="https://www.facebook.com/ads/library/" target="_blank" rel="noopener noreferrer">Meta Ad Library ↗</a> зэрэг сангаас зарын эх сурвалжийг шалгана уу.</p><p>Нэг мөр нэг зар. Тухайн зарын нийт дүнг эхэлсэн сараар нь тооцно. Хувь нь сонгосон заруудын нийт зардалд эзлэх хэмжээ. Дундаж нь нийт дүнг зарын тоонд хуваасан утга.</p><p>Ижил зарыг давхар оруулахгүй. Дүн нь интервалаар өгөгдсөн бол яг дүн гэж бүртгэхгүй. Зар захиалагчийг тусад нь нягтална уу.</p>')}
 const $=id=>document.getElementById(id)
-const sections=['Тойм','Харьцуулах','Зарын сан','Санхүү','Мөрийн хөтөлбөр','Иргэдийн хяналт','Өгөгдөл','Шинжилгээ','Баг']
-let current=0,extra={finance:[],promises:[],people:[]}
+const sections=['Тойм','Харьцуулах','Зарын сан','Санхүү','Мөрийн хөтөлбөр','Иргэдийн хяналт','Өгөгдөл','Шинжилгээ','Баг','Баримт','Өдрийн тайлан','Холболт']
+let current=0,extra={finance:[],promises:[],people:[],checks:[['2027-02-11','Жишээ мэдэгдэл · Зар бүрийн захиалагч тодорхой юу?','Баримт дутуу','Туршилтын бүртгэлд эх баримтын холбоос байхгүй.','','']]}
 const people=()=>[...new Set([...data.map(r=>r[0]),...extra.people.map(r=>r.name),...(poll?.results||[]).map(r=>r[0])])]
 const options=a=>a.map(n=>'<option>'+esc(n)+'</option>').join('')
 const link=u=>u?'<a target="_blank" rel="noopener noreferrer" href="'+esc(u)+'">Баримт ↗</a>':'Жишээ'
@@ -104,11 +110,14 @@ sampleNames.forEach((name,i)=>{
 })
 function draw(){
  $('notice').textContent=demo?'ТУРШИЛТ  ·  Бүх нэр, рейтинг, зар, санхүү, амлалт зохиомол. Бодит сонгуулийн үр дүн биш.':'Импортолсон мэдээлэл • Эх сурвалжийг бие даан шалгана уу.'
- $('tabs').innerHTML=[0,7,1,2,3,4,5,6,8].filter(i=>!publicSpace||i!==8).map(i=>'<button class="'+(current===i?'active':'')+'" onclick="current='+i+';draw()">'+sections[i]+'</button>').join('')
+ $('tabs').innerHTML=[0,7,10,1,2,3,4,9,5,6,8,11].filter(i=>!publicSpace||![8,11].includes(i)).map(i=>'<button class="'+(current===i?'active':'')+'" onclick="current='+i+';draw()">'+sections[i]+'</button>').join('')
  teamBanner()
  $('overview').hidden=current!==0
  $('period').disabled=$('platform').disabled=current>2&&current!==7
  $('panel').innerHTML=''
+ if(current===9)return factPage()
+ if(current===10)return dayPage()
+ if(current===11)return toolsPage()
  if(current===8)return manage()
  if(current===0||current===7)return insight()
  if(current===1){
@@ -177,15 +186,16 @@ const https=s=>valid(s)&&s.startsWith('https://')&&!/\s/.test(s)&&!s.includes('\
 const count=x=>Number.isSafeInteger(x)&&x>=0
 function loadData(b){
  if(Array.isArray(b))b={ads:b}
- let {ads,people=[],finance=[],promises=[],poll:p=null}=b
+ let {ads,people=[],finance=[],promises=[],checks=[],poll:p=null}=b
  let seen=new Set()
- if(b.demo||![ads,people,finance,promises].every(Array.isArray)||(!ads.length&&!people.length&&!p))throw Error('Жишээ багцыг бодит өгөгдөл болгох боломжгүй.')
+ if(b.demo||![ads,people,finance,promises,checks].every(Array.isArray)||(!ads.length&&!people.length&&!checks.length&&!p))throw Error('Жишээ багцыг бодит өгөгдөл болгох боломжгүй.')
  for(let r of ads){
  if(!Array.isArray(r)||![5,12].includes(r.length)||!valid(r[0])||!net.includes(r[1])||!dateOk(r[2])||!/^2027-0[12]/.test(r[2])||!count(r[3])||!r[3]||!https(r[4])||seen.has(new URL(r[4]).href)||r.length===12&&(![5,6,11].every(i=>valid(r[i]))||!r.slice(7,11).every(x=>x===null||count(x))))throw Error('Зарын мөр, дүн, холбоос эсвэл давхардлыг шалгана уу.')
  seen.add(new URL(r[4]).href)}
  if(!people.every(r=>valid(r.name)&&valid(r.party)&&https(r.url))||!finance.every(r=>Array.isArray(r)&&r.length===6&&valid(r[0])&&dateOk(r[1])&&['Хандив','Зарлага'].includes(r[2])&&valid(r[3])&&count(r[4])&&https(r[5]))||!promises.every(r=>Array.isArray(r)&&r.length===5&&r.slice(0,4).every(valid)&&https(r[4])))throw Error('Нэр, тайлан, амлалтын хэлбэрийг шалгана уу.')
+ if(checks.length>1000||!checks.every(c=>Array.isArray(c)&&c.length===6&&dateOk(c[0])&&valid(c[1])&&verdicts.includes(c[2])&&valid(c[3])&&https(c[4])&&https(c[5])&&new URL(c[4]).href!==new URL(c[5]).href))throw Error('Баримтын огноо, үнэлгээ, холбоосыг шалгана уу.')
  if(p!==null)validatePoll(p)
- data=ads;extra={people,finance,promises};poll=p;demo=false;period.value=platform.value='';current=0;render()
+ data=ads;extra={people,finance,promises,checks};poll=p;demo=false;period.value=platform.value='';current=0;render()
 }
 function persist(){if(team){dirty=true;current=8;draw();return}if(publicSpace)return;try{localStorage.setItem('irged.v2',JSON.stringify(bundle()))}catch{$('notice').textContent+=' • Хөтөч дээр хадгалах боломжгүй. Багцыг татаж авна уу.'}}
 function applyData(){try{loadData(JSON.parse($('raw').value));persist();modal.close()}catch(e){$('err').textContent='Формат буруу. '+(e.message||'Судалгааг шалгана уу.')}}
@@ -255,7 +265,7 @@ async function api(path,body,key=sessionKey){
  const cfg={headers}
  if(body){headers['Content-Type']='application/json';cfg.method='POST';cfg.body=JSON.stringify(body)}
  const res=await fetch('./api/'+path,cfg)
- if(!res.ok)throw Error(({401:'Түлхүүр буруу эсвэл хүчингүй.',403:'Эрх хүрэхгүй байна.',404:'Мэдээлэл олдсонгүй.',409:'Өөр хүн шинэ хувилбар хадгалжээ. Засвараа татаж аваад сүүлийн хувилбарыг нээнэ үү.',422:'Багцын бүтэц эсвэл утга буруу. Эх сурвалж, огноо, нэр, дүнгээ шалгана уу.'})[res.status]||'Сервертэй холбогдсонгүй.')
+ if(!res.ok)throw Error(({429:'Хүсэлтийн хязгаарт хүрсэн байна.',502:'Гаднын үйлчилгээ хариулсангүй. Эрх болон холболтыг шалгана уу.',503:'Үйлчилгээний түлхүүр тохируулаагүй.',401:'Түлхүүр буруу эсвэл хүчингүй.',403:'Эрх хүрэхгүй байна.',404:'Мэдээлэл олдсонгүй.',409:'Өөр хүн шинэ хувилбар хадгалжээ. Засвараа татаж аваад сүүлийн хувилбарыг нээнэ үү.',422:'Багцын бүтэц эсвэл утга буруу. Эх сурвалж, огноо, нэр, дүнгээ шалгана уу.'})[res.status]||'Сервертэй холбогдсонгүй.')
  return res.json()
 }
 function login(){
@@ -270,7 +280,7 @@ async function connect(){
  if(!modal.open||!$('access'))return
  team=info;sessionKey=key;loadedRev=info.head;publicSpace='';dirty=false
  if(latest)loadData(latest.data)
- else{demo=false;data=[];poll=null;extra={people:[],finance:[],promises:[]};period.value=platform.value='';render()}
+ else{demo=false;data=[];poll=null;extra={people:[],finance:[],promises:[],checks:[]};period.value=platform.value='';render()}
  $('access').value='';modal.close();content.innerHTML='';current=8;draw()
  }catch(e){$('loginError').textContent=e.message}
 }
@@ -339,7 +349,7 @@ function entry(kind='people'){
  $('entryForm').onsubmit=e=>{
  e.preventDefault()
  const v=Object.fromEntries([...new FormData(e.target)].map(([k,x])=>[k,x.trim()]))
- const b=demo?{demo:false,people:[],ads:[],finance:[],promises:[],poll:null}:JSON.parse(JSON.stringify(bundle()))
+ const b=demo?{demo:false,people:[],ads:[],finance:[],promises:[],checks:[],poll:null}:JSON.parse(JSON.stringify(bundle()))
  try{
  if(!https(v.url))throw Error('HTTPS холбоос оруулна уу.')
  if(kind==='people'){
@@ -355,6 +365,83 @@ function entry(kind='people'){
  loadData(b);persist();modal.close()
  }catch(err){$('entryError').textContent=err.message||'Огноо, дүн, талбарууд болон хувийн нийлбэрийг шалгана уу.'}
  }
+}
+const verdicts=['Нотлогдсон','Няцаагдсан','Хэсэгчлэн үнэн','Баримт дутуу']
+function factPage(){
+ const canEdit=!publicSpace&&team?.role!=='viewer'
+ $('panel').innerHTML=card('Баримт шалгалт','<p>Эх мэдэгдэл, шалгасан баримтыг зэрэгцүүлэн үзээрэй. Үнэлгээг редактор оруулна.</p><div class=row><input id=fq type=search placeholder="Мэдэгдэл, тайлбараар хайх" oninput="facts()"><select id=verdict aria-label="Үнэлгээ" onchange="facts()"><option value="">Бүх үнэлгээ</option>'+options(verdicts)+'</select>'+(canEdit?'<button class=primary onclick="newFact()">＋ Шалгалт бүртгэх</button>':'')+'</div>')+'<div id=factsList></div>'
+ facts()
+}
+function facts(){
+ const q=$('fq').value.toLowerCase().trim()
+ const list=(extra.checks||[]).filter(c=>(!$('verdict').value||c[2]===$('verdict').value)&&[c[1],c[3]].join(' ').toLowerCase().includes(q)).sort((a,b)=>b[0].localeCompare(a[0]))
+ $('factsList').innerHTML=list.map(c=>card(esc(c[1]),'<div class=row><b class=badge>'+esc(c[2])+'</b><small>'+esc(c[0])+'</small></div><p>'+esc(c[3])+'</p><div class=row>'+(demo?'Жишээ бүртгэл':link(c[4]).replace('Баримт','Эх мэдэгдэл')+link(c[5]).replace('Баримт','Шалгасан эх сурвалж'))+'</div>')).join('')||card('Бүртгэл алга','Шүүлтүүрээ өөрчилж үзнэ үү.')
+}
+function newFact(){
+ if(publicSpace||team?.role==='viewer')return
+ show('<h2>Баримт шалгах</h2><p>'+(demo?'Хадгалахад жишээ өгөгдөл арилна. ':'')+'Хувийн мэдээлэл оруулахгүй. Хоёр өөр холбоос шаардлагатай.</p><form id=entryForm><label>Шалгасан огноо<input name=day type=date required></label><label>Мэдэгдэл<input name=claim required maxlength=1000></label><label>Эх мэдэгдлийн URL<input type=url name=original required></label><label>Үнэлгээ<select name=result>'+options(verdicts)+'</select></label><label>Тайлбар<textarea name=note maxlength=2000 required></textarea></label><label>Нотлох эх сурвалжийн URL<input type=url name=source required></label><p id=entryError></p><button class=primary>Бүртгэх</button></form>')
+ $('entryForm').onsubmit=e=>{
+ e.preventDefault()
+ const v=Object.fromEntries(new FormData(e.target))
+ const b=demo?{demo:false,people:[],ads:[],finance:[],promises:[],poll:null,checks:[]}:JSON.parse(JSON.stringify(bundle()))
+ b.checks.push([v.day,v.claim.trim(),v.result,v.note.trim(),v.original.trim(),v.source.trim()])
+ try{loadData(b);persist();modal.close();if(!team){current=9;draw()}}catch{$('entryError').textContent='Хоёр өөр HTTPS холбоос, огноо, тайлбараа шалгана уу.'}
+ }
+}
+function dayPage(){
+ const days=[...new Set([...data.map(r=>r[2]),...(extra.checks||[]).map(c=>c[0])])].sort().reverse()
+ $('panel').innerHTML=card('Өдрийн тайлан','<div class=row><input id=dayInput type=date aria-label="Тайлангийн өдөр" value="'+(days[0]||'2027-02-25')+'" onchange="dayResult()"><select id=dayList aria-label="Бүртгэлтэй өдрүүд" onchange="dayInput.value=this.value;dayResult()"><option value="" disabled selected>Бүртгэлтэй өдрүүд</option>'+options(days)+'</select><button onclick="window.print()">PDF / Хэвлэх</button><button onclick="saveFile(dayResult(),\'daily.json\')">JSON татах</button></div><p class=muted>Зар эхэлсэн огноогоор бүх сувгийг нэгтгэж өмнөх хуанлийн өдөртэй харьцуулна. Бүртгэлгүй өдөрт дүн тооцохгүй.</p>')+'<div id=dayBody></div><div id=dailyArchive></div>'
+ dayResult()
+ if(publicSpace)archiveDays()
+}
+async function archiveDays(){
+ const target=$('dailyArchive')
+ try{let r=await api('public/'+publicSpace.slug+'/daily')
+ if(r.rev===publicSpace.rev&&r.days.length)target.innerHTML=card('Системийн хадгалсан тайлангууд',table(['Өдөр','Зар','Зардал','Өөрчлөлт','Шалгалт'],r.days.map(d=>[d.day,d.ads,money(d.total),percent(d.change),d.checks])))
+ }catch{target.textContent='Архивыг уншиж чадсангүй.'}
+}
+function dayResult(){
+ const day=$('dayInput').value
+ if(!day){$('dayBody').innerHTML='Өдрөө сонгоно уу.';return null}
+ const before=new Date(Date.parse(day)-86400000).toISOString().slice(0,10)
+ const list=data.filter(r=>r[2]===day),prev=data.filter(r=>r[2]===before)
+ const total=list.length?sum(list):null,prior=prev.length?sum(prev):null
+ const change=prior&&total!==null?(total-prior)*100/prior:null
+ const detail=k=>splitBy(list,k).map(([n,g])=>[n,g.length,sum(g)])
+ const checks=(extra.checks||[]).filter(c=>c[0]===day)
+ const chart=k=>detail(k).map(([name,count,x])=>bar(name,count+' зар · '+fmt(x),100*x/total)).join('')
+ $('dayBody').innerHTML=card(day+' · '+list.length+' зар','<div class=num>'+money(total)+'</div><p>Өмнөх өдөр ('+before+') · '+money(prior)+' &nbsp; Өөрчлөлт · '+percent(change)+'</p><small>Шалгасан мэдэгдэл · '+checks.length+'</small>')+(list.length?'<div class=grid>'+card('Нэр дэвшигч',chart(0))+card('Платформ',chart(1))+'</div>':'')+checks.map(c=>card(esc(c[1]),esc(c[2])+' · '+esc(c[3]))).join('')
+ return {day,demo,total,prior,change,ads:list.length,candidates:detail(0),platforms:detail(1),checks}
+}
+async function toolsPage(){
+ const root=$('panel')
+ if(!team){root.innerHTML=card('Өгөгдлийн холболт','<p>Багийн орчинд Meta зар хайх, нийт зардлын AI тайлбар гаргах, нэхэмжлэх харах боломжтой.</p><button onclick="login()">Нэвтрэх</button>');return}
+ root.textContent='Төлөв шалгаж байна…'
+ try{
+ const config=await api('tools')
+ if(current!==11)return
+ const owner=team.role==='owner'
+ const aiAllowed=config.ai&&loadedRev&&!dirty&&data.length>0
+ root.innerHTML=card('Meta Ad Library · Монгол','<p>2027 оны 1, 2 дугаар сард эхэлсэн улс төр, нийгмийн асуудлын зарыг хайна. Хайлтын үр дүнг нэр дэвшигчид автоматаар оноохгүй. Үндсэн зарын зардалд нэмэхгүй.</p>'+(team.role==='viewer'?'Редакторын эрх шаардлагатай.':config.meta?'<div class=row><input type=search id=metaQuery placeholder="Хуудас, нэр, түлхүүр үг" maxlength=100><button class=primary onclick="metaSearch()">Хайх</button></div><div id=metaResults></div>':'<p class=badge>Meta API түлхүүр тохируулаагүй</p><a href="https://www.facebook.com/ads/library/" target="_blank" rel="noreferrer">Зарын сан нээх ↗</a>'))+
+ (owner?card('AI тайлбар · v'+loadedRev,'<p>OpenAI руу платформ бүрийн зарын тоо, нийлбэр дүн, харагдалттай зарын тоог илгээнэ. Тайлбар нийтэд харагдахгүй. API ашиглалтын төлбөр гарч болно.</p>'+(aiAllowed?'<button id=askAI onclick="askSummary()">Тайлбар авах</button>':'<small>'+(config.ai?'Зартай хувилбарыг эхлээд хадгална уу.':'OpenAI API түлхүүр тохируулаагүй.')+'</small>')+'<p id=aiText></p>')+card('Үйлчилгээний нэхэмжлэх','<p>Төлбөрийг оператор гараар тулган баталгаажуулна. Автоматаар мөнгө суутгахгүй.</p>'+(config.invoices.length?table(['Дугаар','Үйлчилгээ','Төлөх өдөр','Дүн','Төлөв'],config.invoices.map(r=>[esc(r.id),esc(r.description),esc(r.due),fmt(r.amount),r.paid?'Төлсөн · '+esc(r.paid):'Хүлээгдэж буй'])):'Нэхэмжлэх алга.')):'')
+ }catch(e){if(current===11)root.textContent=e.message}
+}
+async function askSummary(){
+ const out=$('aiText'),btn=$('askAI')
+ btn.disabled=true;out.textContent='Тооцоолж байна…'
+ try{const result=await api('analysis/'+loadedRev,{})
+ out.textContent='AI тайлбар · Эх дүнтэй тулгаж шалгана уу. '+result.text}
+ catch(e){out.textContent=e.message}finally{btn.disabled=false}
+}
+async function metaSearch(){
+ const q=$('metaQuery').value.trim(),out=$('metaResults')
+ if(q.length<2){out.textContent='Хоёроос доошгүй тэмдэгт оруулна уу.';return}
+ out.textContent='Хайж байна…'
+ const request=out.dataset.active=String(Date.now())
+ try{const r=await api('meta?q='+encodeURIComponent(q))
+ if(out.dataset.active!==request)return
+ out.innerHTML='<p>'+r.ads.length+' илэрц · '+(r.partial?'Эхний 5 хуудасны үр дүн. ':'')+'Дүн нь эх валютаар. — нь мэдээлэл байхгүй гэсэн утгатай.</p>'+table(['Хуудас','Захиалагч','Эхэлсэн','Доод','Дээд','Валют','Зар'],r.ads.map(a=>[esc(a.page),esc(a.payer),esc(a.start),a.low??'—',a.high??'—',esc(a.currency),link(a.url)]))
+ }catch(e){if(out.dataset.active===request)out.textContent=e.message}
 }
 async function start(){
  const slug=new URLSearchParams(location.search).get('space')

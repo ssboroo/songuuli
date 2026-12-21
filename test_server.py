@@ -68,3 +68,65 @@ class Workspaces(unittest.TestCase):
             b["ads"][0][i]=v
             self.save(self.owner,code=422,body=b)
         self.assertEqual(self.call("me",self.owner)["head"],0)
+
+    def test_daily(self):
+        from services import create_reports
+        from datetime import date
+        b=sample()
+        b["checks"]=[["2027-02-01","Мэдэгдэл","Баримт дутуу","Эх сурвалж дутуу",
+                      "https://example.org/a","https://example.org/b"]]
+        b["ads"].append(["Б","Facebook","2027-01-31",1200,"https://example.org/2"])
+        self.save(self.owner,body=b)
+        self.call("publish/1",self.owner,{})
+        with server.database() as db:
+            for _ in range(2):
+                create_reports(db,date(2027,2,1))
+            create_reports(db,date(2027,2,2))
+        days=self.call("public/uno/daily")["days"]
+        self.assertEqual(len(days),2)
+        self.assertEqual(days[1]["change"],100)
+        self.assertEqual(days[1]["checks"],1)
+        self.assertIsNone(days[0]["change"])
+        self.assertIsNone(days[0]["total"])
+        self.call("publish/0",self.owner,{})
+        self.call("public/uno/daily",code=404)
+        b["checks"][0][4]=b["checks"][0][5]
+        self.save(self.editor,1,422,b)
+
+    def test_billing(self):
+        import operations, services
+        with server.database() as db:
+            uid=operations.invoice(db,"uno",100,services.today(),"Sample")
+            with self.assertRaises(ValueError):
+                operations.settle(db,"dos",uid)
+            operations.settle(db,"uno",uid)
+        for key in (self.other,self.editor,self.viewer):
+            self.assertEqual(self.call("tools",key)["invoices"],[])
+        self.assertTrue(self.call("tools",self.owner)["invoices"][0]["paid"])
+
+    def test_ai(self):
+        import os,json
+        from unittest.mock import patch
+        self.save(self.owner)
+        self.call("analysis/1",self.editor,{},403)
+        with patch.dict(os.environ,OPENAI_API_KEY="test"),patch("services.httpx.post") as request:
+            request.return_value.json.return_value={"status":"completed","output":[
+                {"content":[{"type":"output_text","text":"Тайлан"}]}]}
+            for _ in range(2):
+                self.assertEqual(self.call("analysis/1",self.owner,{})["text"],"Тайлан")
+            self.assertEqual(request.call_count,1)
+            sent=json.loads(request.call_args.kwargs["json"]["input"])
+            self.assertEqual(sent,dict(count=1,platforms={"Facebook":{"ads":1,"MNT":2400,"with_impressions":0}}))
+
+    def test_meta(self):
+        from unittest.mock import patch
+        import os
+        self.call("meta?q=test",self.viewer,code=403)
+        with patch.dict(os.environ,META_ACCESS_TOKEN="test"),patch("services.httpx.get") as request:
+            ad={"id":"100","currency":"USD","spend":{"lower_bound":"10","upper_bound":"99"},
+                "ad_delivery_start_time":"2027-02-02T00:00:00Z"}
+            request.return_value.json.return_value={"data":[ad,ad,dict(ad,id="101",ad_delivery_start_time="2026-01-01")]}
+            rows=self.call("meta?q=test",self.editor)["ads"]
+            self.assertEqual(len(rows),1)
+            self.assertEqual((rows[0]["low"],rows[0]["high"]),(10,99))
+            self.assertNotIn("Authorization",rows[0])

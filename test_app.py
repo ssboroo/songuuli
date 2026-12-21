@@ -29,17 +29,17 @@ class TestSite(unittest.TestCase):
                 self.assertEqual(page.locator('#ranking tr').count(),4)
                 for width in [1280,375]:
                     page.set_viewport_size({'width':width,'height':850})
-                    for i in range(9):
+                    for i in range(12):
                         page.locator('#tabs button').nth(i).click()
                         self.assertFalse(errors,errors)
                         self.assertTrue(page.evaluate('document.documentElement.scrollWidth<=innerWidth'),i)
-                        if i==3:
+                        if i==4:
                             page.fill('#query','Эдийн засаг')
                             self.assertEqual(page.locator('#panel tbody tr').count(),25)
                 page.click('#teamButton')
                 page.fill('#access',key)
                 page.click('dialog .primary')
-                page.wait_for_selector('#feedback')
+                page.wait_for_selector('#feedback',state='attached')
                 page.click('#panel button:has-text("Бүртгэх")')
                 page.fill('[name=name]','Тест')
                 page.fill('[name=party]','Жишээ')

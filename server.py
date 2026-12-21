@@ -1,5 +1,6 @@
 """Election workspaces. Run locally with python server.py."""
 import argparse
+import services
 from contextlib import contextmanager
 from datetime import date
 import hashlib
@@ -19,6 +20,13 @@ DB = os.getenv("SONGUULI_DB", str(ROOT / "workspaces.sqlite3"))
 app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
 ROLES = ("owner", "editor", "viewer")
 SCHEMA = """
+CREATE TABLE IF NOT EXISTS daily(
+ space TEXT,rev INTEGER,day TEXT,body TEXT,PRIMARY KEY(space,rev,day));
+CREATE TABLE IF NOT EXISTS summaries(
+ space TEXT,rev INTEGER,body TEXT,PRIMARY KEY(space,rev));
+CREATE TABLE IF NOT EXISTS invoices(
+ id TEXT PRIMARY KEY,space TEXT,amount INTEGER,due TEXT,paid TEXT,description TEXT);
+
 CREATE TABLE IF NOT EXISTS spaces(
  id TEXT PRIMARY KEY, title TEXT NOT NULL, published INTEGER, head INTEGER DEFAULT 0);
 CREATE TABLE IF NOT EXISTS members(
@@ -98,10 +106,16 @@ def count(value):
     return type(value) is int and 0 <= value <= 10**12
 
 def validate(b):
-    require(isinstance(b,dict) and set(b)=={"demo","ads","people","poll","promises","finance"})
+    require(isinstance(b,dict) and set(b)-{"checks"}=={"demo","ads","people","poll","promises","finance"})
     require(b["demo"] is False)
     for k in ("ads","people","promises","finance"):
         require(isinstance(b[k],list) and len(b[k])<=5000)
+    checks=b.get("checks",[])
+    require(isinstance(checks,list) and len(checks)<=1000)
+    for c in checks:
+        require(isinstance(c,list) and len(c)==6 and day(c[0]) and text(c[1])
+                and c[2] in services.VERDICTS and text(c[3]) and url(c[4]) and url(c[5])
+                and c[4]!=c[5])
     names=set()
     for p in b["people"]:
         require(set(p)=={"name","party","url"} and text(p["name"]) and text(p["party"]) and url(p["url"]))
@@ -130,7 +144,7 @@ def validate(b):
             names.add(row[0])
         require(len(set(r[0] for r in results))==len(results))
         require(all(sum(r[i] for r in results)<=100.00001 for i in (1,2)))
-    require(0<len(names)<=100)
+    require(len(names)<=100 and (names or checks))
     for r in b["finance"]:
         require(isinstance(r,list) and len(r)==6 and r[0] in names and day(r[1]) and
                 r[2] in ("Хандив","Зарлага") and text(r[3]) and count(r[4]) and url(r[5]))
@@ -249,6 +263,60 @@ def review(uid:str,state:str,request:Request):
                            (state,u["space"],uid)).rowcount,404)
         event(db,u,state+" "+uid)
         return {"state":state}
+
+@app.get("/api/public/{space}/daily")
+def recent(space:str):
+    with database() as db:
+        s=db.execute("SELECT published FROM spaces WHERE id=?",(space,)).fetchone()
+        require(s and s["published"],404)
+        reports=db.execute("""SELECT body FROM daily WHERE space=? AND rev=?
+                          ORDER BY day DESC LIMIT 60""",(space,s["published"]))
+        return dict(rev=s["published"],days=[json.loads(r[0]) for r in reports])
+
+@app.get("/api/tools")
+def tools_status(request:Request):
+    with database() as db:
+        u=member(db,request)
+        invoices=[]
+        if u["role"]=="owner":
+            invoices=list(map(dict,db.execute("""SELECT id,amount,due,paid,description
+                FROM invoices WHERE space=? ORDER BY rowid DESC LIMIT 24""",(u["space"],))))
+        return dict(meta=bool(os.getenv("META_ACCESS_TOKEN")),ai=bool(os.getenv("OPENAI_API_KEY")),
+                    invoices=invoices)
+
+@app.get("/api/meta")
+def search_ads(request:Request,q:str):
+    with database() as db:
+        member(db,request,ROLES[:2])
+    require(text(q) and 2<=len(q)<=100)
+    return services.meta_ads(q)
+
+@app.post("/api/analysis/{rev}")
+def summarize(rev:int,request:Request):
+    with database() as db:
+        u=member(db,request,("owner",))
+        data=snapshot(db,u["space"],rev)["data"]
+        saved=db.execute("SELECT body FROM summaries WHERE space=? AND rev=?",
+                         (u["space"],rev)).fetchone()
+        if saved:
+            return json.loads(saved[0])
+        db.execute("BEGIN IMMEDIATE")
+        total=db.execute("""SELECT count(*) FROM events WHERE space=? AND action LIKE 'AI %'
+                AND created>datetime('now','-1 day')""",(u["space"],)).fetchone()[0]
+        require(total<10,429)
+        event(db,u,f"AI v{rev}")
+    result=services.analysis(data)
+    with database() as db:
+        db.execute("INSERT OR IGNORE INTO summaries VALUES(?,?,?)",
+                   (u["space"],rev,json.dumps(result,ensure_ascii=False)))
+    return result
+
+@app.get("/healthz")
+def health():
+    with database() as db:
+        db.execute("SELECT 1 FROM spaces LIMIT 1")
+    return {"ok":True}
+
 
 initialize()
 if __name__=="__main__":

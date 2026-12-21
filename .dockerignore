@@ -3,3 +3,6 @@
 !requirements.txt
 !index.html
 !Dockerfile
+!services.py
+!operations.py
+!scheduler.py
