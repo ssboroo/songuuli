@@ -55,7 +55,9 @@ def normalize(raw):
         return None
     price=raw.get("spend") or {}
     currency=raw.get("currency") or ""
-    return dict(id=identifier, url="https://www.facebook.com/ads/library/?id="+identifier,
+    platforms=[name for name in ("Facebook","Instagram")
+               if name.lower() in [str(x).lower() for x in (raw.get("publisher_platforms") or [])]]
+    return dict(id=identifier, platforms=platforms, url="https://www.facebook.com/ads/library/?id="+identifier,
                 page=str(raw.get("page_name") or "—"),payer=str(raw.get("bylines") or "—"),
                 start=str(raw.get("ad_delivery_start_time") or "")[:10],
                 currency=currency if re.fullmatch("[A-Z]{3}",currency) else "—",
@@ -68,7 +70,8 @@ def meta_ads(query):
         raise HTTPException(503)
     params=dict(ad_reached_countries='["MN"]',ad_type="POLITICAL_AND_ISSUE_ADS",
                 ad_active_status="ALL",search_terms=query,limit=100,
-                fields="id,page_name,bylines,ad_delivery_start_time,spend,currency")
+                fields="id,page_name,bylines,ad_delivery_start_time,spend,currency,publisher_platforms",
+                ad_delivery_date_min="2027-01-01",ad_delivery_date_max="2027-02-28")
     found={}
     try:
         for _ in range(5):
@@ -84,7 +87,7 @@ def meta_ads(query):
             if not paging.get("next"):
                 return {"ads":list(found.values()),"partial":False}
             params["after"]=paging["cursors"]["after"]
-    except (httpx.HTTPError,KeyError,ValueError,TypeError,AttributeError):
+    except (ImportError,httpx.HTTPError,KeyError,ValueError,TypeError,AttributeError):
         raise HTTPException(502) from None
     return {"ads":list(found.values()),"partial":True}
 
@@ -119,5 +122,62 @@ def analysis(data):
         if not answer.strip():
             raise ValueError
         return {"text":answer,"input":summary}
-    except (httpx.HTTPError,KeyError,ValueError,TypeError,AttributeError):
+    except (ImportError,httpx.HTTPError,KeyError,ValueError,TypeError,AttributeError):
+        raise HTTPException(502) from None
+
+def video_reference(link):
+    """Convert a supported public video link to a provider-owned canonical URL."""
+    from urllib.parse import urlsplit, parse_qs
+    parsed=urlsplit(link)
+    if parsed.scheme!="https" or parsed.username or parsed.password or parsed.port:
+        raise HTTPException(422)
+    host=parsed.hostname
+    ident=None
+    if host in ("youtube.com","www.youtube.com","m.youtube.com"):
+        if parsed.path=="/watch":
+            ident=parse_qs(parsed.query).get("v",[""])[0]
+        elif parsed.path.startswith(("/shorts/","/live/")):
+            ident=parsed.path.split("/")[2]
+    elif host=="youtu.be":
+        ident=parsed.path.strip("/")
+    elif host in ("www.tiktok.com","tiktok.com"):
+        path=parsed.path.rstrip("/")
+        if re.fullmatch(r"/@[a-zA-Z0-9._]{1,50}/video/[0-9]{5,30}",path):
+            return ("TikTok","https://www.tiktok.com"+path,path.split("/")[-1])
+    if ident and re.fullmatch(r"[a-zA-Z0-9_-]{11}",ident):
+        return ("YouTube","https://www.youtube.com/watch?v="+ident,ident)
+    raise HTTPException(422)
+
+def video_metadata(link):
+    provider,canonical,identifier=video_reference(link)
+    key=os.getenv("YOUTUBE_API_KEY")
+    result={"platform":provider,"url":canonical,"statistics":{}}
+    try:
+        if provider=="YouTube" and key:
+            response=httpx.get("https://www.googleapis.com/youtube/v3/videos",
+                params={"part":"snippet,statistics","id":identifier},
+                headers={"X-Goog-Api-Key":key},timeout=12)
+            response.raise_for_status()
+            items=response.json()["items"]
+            if not items:
+                raise HTTPException(404)
+            item=items[0]
+            snippet=item["snippet"]
+            result.update(title=snippet["title"],author=snippet["channelTitle"])
+            for field in ("viewCount","likeCount","commentCount"):
+                value=item.get("statistics",{}).get(field)
+                if isinstance(value,str) and value.isdigit():
+                    result["statistics"][field]=int(value)
+        else:
+            endpoint={"TikTok":"https://www.tiktok.com/oembed","YouTube":"https://www.youtube.com/oembed"}[provider]
+            response=httpx.get(endpoint,params={"url":canonical,"format":"json"},timeout=12)
+            response.raise_for_status()
+            item=response.json()
+            if not (item.get("author_name") or item.get("title") or
+                    (provider=="TikTok" and item.get("type")=="video" and item.get("embed_product_id"))):
+                raise ValueError
+            result.update(title=str(item.get("title") or "Гарчиг ирээгүй")[:500],
+                          author=str(item.get("author_name") or "Зохиогчийн мэдээлэл ирээгүй")[:200])
+        return result
+    except (ImportError,httpx.HTTPError,KeyError,ValueError,TypeError,AttributeError):
         raise HTTPException(502) from None

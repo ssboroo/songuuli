@@ -134,3 +134,34 @@ class Workspaces(unittest.TestCase):
             self.assertEqual(len(rows),1)
             self.assertEqual((rows[0]["low"],rows[0]["high"]),(10,99))
             self.assertNotIn("Authorization",rows[0])
+
+    def test_public_video_metadata(self):
+        import os
+        from unittest.mock import patch
+        youtube={"url":"https://youtu.be/M3r2XDceM6A?x=1"}
+        self.call("video",self.viewer,youtube,403)
+        with patch.dict(os.environ,YOUTUBE_API_KEY=""),patch("services.httpx.get") as get:
+            self.call("video",self.editor,{"url":"https://example.org/video/12345"},422)
+            get.assert_not_called()
+            get.return_value.json.return_value={"author_name":"Publisher","title":"Clip","html":"unused"}
+            out=self.call("video",self.editor,youtube)
+            self.assertEqual(out["platform"],"YouTube")
+            self.assertEqual(out["statistics"],{})
+            self.assertNotIn("html",out)
+            self.assertEqual(get.call_args.args[0],"https://www.youtube.com/oembed")
+            out=self.call("video",self.owner,{"url":"https://www.tiktok.com/@sample/video/1000000"})
+            self.assertEqual(out["platform"],"TikTok")
+            self.assertEqual(get.call_args.args[0],"https://www.tiktok.com/oembed")
+            get.return_value.json.return_value={"type":"video","embed_product_id":"1000000"}
+            partial=self.call("video",self.owner,{"url":"https://www.tiktok.com/@sample/video/1000000"})
+            self.assertEqual(partial["title"],"Гарчиг ирээгүй")
+
+    def test_youtube_statistics(self):
+        import os
+        from unittest.mock import patch
+        with patch.dict(os.environ,YOUTUBE_API_KEY="test"),patch("services.httpx.get") as get:
+            get.return_value.json.return_value={"items":[{"snippet":{"channelTitle":"Publisher","title":"Clip"},
+                "statistics":{"viewCount":"10","likeCount":"0"}}]}
+            result=self.call("video",self.editor,{"url":"https://www.youtube.com/shorts/M3r2XDceM6A"})
+            self.assertEqual(result["statistics"],{"viewCount":10,"likeCount":0})
+            self.assertNotIn("test",str(result))

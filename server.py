@@ -274,8 +274,24 @@ def recent(space:str):
 def tools_status(request:Request):
     with database() as db:
         member(db,request)
-        return dict(meta=bool(os.getenv("META_ACCESS_TOKEN")),
+        return dict(meta=bool(os.getenv("META_ACCESS_TOKEN")),youtube=bool(os.getenv("YOUTUBE_API_KEY")),
                     ai=bool(os.getenv("OPENAI_API_KEY")) and os.getenv("ENABLE_PAID_AI")=="1")
+
+@app.post("/api/video")
+async def video(request:Request):
+    from starlette.concurrency import run_in_threadpool
+    with database() as db:
+        u=member(db,request,ROLES[:2])
+    body=await payload(request,4096)
+    require(url(body.get("url")))
+    services.video_reference(body["url"])
+    with database() as db:
+        db.execute("BEGIN IMMEDIATE")
+        recent=db.execute("""SELECT COUNT(*) FROM events WHERE space=? AND action='video lookup'
+                  AND created>=datetime('now','-1 minute')""",(u["space"],)).fetchone()[0]
+        require(recent<20,429)
+        event(db,u,"video lookup")
+    return await run_in_threadpool(services.video_metadata,body["url"])
 
 @app.get("/api/meta")
 def search_ads(request:Request,q:str):

@@ -1,65 +1,169 @@
-<!doctype html><html lang="mn"><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Иргэдийн хяналт • Монгол 2027</title>
+<!doctype html>
+<html lang="mn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Иргэдийн хяналт · Сонгууль 2027</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#f4f6fa;color:#152944;font:15px Arial,sans-serif}main,nav,header section{width:min(1130px,92%);margin:auto}nav,.row,button,.legend{display:flex;align-items:center;gap:12px}nav{height:74px;gap:26px}strong{font-size:21px;letter-spacing:-.6px}button,select,input{font:inherit;color:inherit;border:1px solid #dae2ec;background:white;padding:11px 15px;border-radius:9px;cursor:pointer}button:hover,select:hover{background:#eaf1ff}button{font-size:14px;font-weight:600;justify-content:center}.plain{border:none;background:none}.push{margin-left:auto}header{background:#102c54;color:white;overflow:hidden}header section{position:relative;padding:44px 0 48px}#art{position:absolute;right:-45px;bottom:0;width:52%;height:auto}h1{font-size:clamp(30px,3.4vw,48px);letter-spacing:-1.5px;margin:17px 0;line-height:1.12}header a{color:#dae7ff;text-decoration:none}header article{position:relative}small{color:#63738b;font-size:14px}header b{color:#ffd28b;letter-spacing:1.7px;font-size:13px}.row{flex-wrap:wrap}main{padding:27px 0 60px}.badge{background:#fff1d9;color:#875008;border-radius:30px;padding:8px 13px;font-size:13px;font-weight:bold}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:20px}.card,dialog{background:white;border:1px solid #dfe5ef;border-radius:16px;padding:24px;box-shadow:0 3px 6px #16375b04}.metric{display:flex;align-items:center;gap:16px}.icon{padding:13px;border-radius:14px;display:grid;place-items:center}.num{font-weight:700;font-size:29px;margin-top:6px;letter-spacing:-1px}.charts{grid-template-columns:1.55fr 1fr}h2{font-size:20px;margin:0 0 8px;letter-spacing:-.5px}.bar{display:block;width:100%;text-align:left;border:none;padding:10px 0;margin-top:11px}.track{background:#eff3f9;border-radius:5px;margin-top:10px;overflow:hidden}.track div{height:14px;background:#3468e9;border-radius:5px}.legend{font-size:14px;margin:14px 0}.dot{width:11px;height:11px;border-radius:4px}.ring{width:158px;height:158px;border-radius:100%;display:grid;place-items:center;margin:22px auto}.ring div{background:white;width:116px;height:116px;border-radius:100%;display:grid;place-content:center;text-align:center;gap:4px}dialog{width:min(540px,95%);color:inherit;line-height:1.6;overflow-wrap:anywhere}dialog::backdrop{background:#10234188}a{color:#245bd6}p{line-height:1.6}textarea{width:100%;height:150px}footer{margin:22px 0}svg{flex:none}
-@media(max-width:810px){.grid{grid-template-columns:1fr;gap:10px}.card{padding:17px}nav{gap:4px}nav button{font-size:12px;padding:8px}strong{font-size:16px}#art{opacity:.45;width:72%;right:-100px}header section{padding:30px 0 48px}header a{font-size:13px}.row{gap:7px}select{font-size:13px;padding:10px 6px}.badge{margin-right:60px}.metric{padding:13px}.num{font-size:23px}nav .plain{display:none}.filters .push{margin-left:0}}
+*{box-sizing:border-box}
+:root{--rail:232px;--paper:#f5f7fb;--ink:#152342;--dim:#64738f;--blue:#2859df;--edge:#e0e6ef;--teal:#078677}
+body{margin:0;color:var(--ink);background:var(--paper);font:14px/1.5 "Segoe UI",Arial,sans-serif;font-variant-numeric:tabular-nums}
+button,input,textarea,select{font:inherit;color:inherit;border:1px solid #d9e1ec;border-radius:10px;background:white;padding:10px 13px;max-width:100%}
+button,select{cursor:pointer}button{display:inline-flex;align-items:center;justify-content:center;gap:8px;font-size:13px;font-weight:600;line-height:1.45;transition:background .16s,border-color .16s}
+button:hover,select:hover{border-color:#b9c7df;background:#f2f6ff}
+:focus-visible{outline:3px solid #78a1ff;outline-offset:2px}
+button:disabled,select:disabled{opacity:.55;cursor:default}
+.primary{color:white;background:var(--blue);border-color:var(--blue);box-shadow:0 2px 4px #1b49c01a}
+.primary:hover{background:#1645ca;color:white}
+.plain{background:none;border-color:transparent;color:var(--blue);padding:6px}
+[hidden]{display:none!important}
+svg{display:block;flex-shrink:0}
+.row{display:flex;align-items:center;flex-wrap:wrap;gap:12px}
+.push{margin-left:auto}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(25px,2.35vw,34px);letter-spacing:-1.1px;line-height:1.22}h2{font-size:18px;line-height:1.4;letter-spacing:-.45px}h3{font-size:16px}
+small,.muted{font-size:13px;line-height:1.55;color:var(--dim)}p{line-height:1.7;margin:12px 0;overflow-wrap:anywhere}
+a{color:var(--blue);text-decoration:none}a:hover{text-decoration:underline}
+nav{background:#101e3d;color:white;position:fixed;inset:0 auto 0 0;width:var(--rail);display:flex;flex-direction:column;z-index:5;overflow-y:auto;scrollbar-width:thin;scrollbar-color:#34446a transparent}
+.brand{padding:23px 19px;display:flex;align-items:center;gap:11px;font-weight:700;font-size:19px;line-height:1.1;letter-spacing:-.45px}
+.brand em{display:block;font-style:normal;color:#b7c8eb;font-size:12px;letter-spacing:2.2px;margin-top:5px;font-weight:600}
+#tabs{padding:0 13px 12px}
+#tabs button,.sidehelp{color:#c1cde5;width:100%;background:none;border:0;justify-content:flex-start;gap:13px;font-size:14px;padding:11px 13px;margin:2px 0;font-weight:500}
+#tabs button:hover,.sidehelp:hover{background:#ffffff0d;color:white}
+#tabs button.active{background:#315fea;color:white;font-weight:600;box-shadow:0 5px 14px #050f2c33}
+#tabs .group{color:#8397be;font-size:10px;letter-spacing:1.5px;font-weight:700;margin:20px 12px 8px}
+#tabs .group:first-child{margin-top:8px}
+.sidefoot{margin-top:auto;position:relative}.sidehelp{margin:0 12px 18px;width:calc(100% - 24px);border:1px solid #ffffff20}
+#land{width:100%;height:auto;pointer-events:none}
+header,main{margin-left:var(--rail)}
+header{background:white;border-bottom:1px solid var(--edge)}
+.top{min-height:71px;display:flex;align-items:center;gap:13px;max-width:1590px;margin:auto;padding:10px 3.1%}
+.top strong{font-size:14px;letter-spacing:-.15px}
+.top a{color:var(--dim);font-size:12px;display:block}
+.flag{position:relative;overflow:hidden;width:34px;height:22px;border-radius:4px;background:linear-gradient(90deg,#df334c 33%,#1769ce 33% 67%,#df334c 67%);flex:none}
+
+#menu{display:none}
+main{padding:26px 3% 32px}
+.wrap{max-width:1490px;margin:auto}
+.toolbar{display:flex;align-items:center;flex-wrap:wrap;gap:14px;margin-bottom:20px}
+.filters{gap:9px}.filters label{position:relative}.filters label svg{position:absolute;left:12px;top:12px;color:#536482;pointer-events:none}.filters select{padding-left:37px;font-size:13px;font-weight:500;height:42px}
+#badge,.badge{background:#fff4df;color:#94530e;display:inline-flex;align-items:center;gap:7px;padding:5px 11px;border-radius:50px;font-weight:600;font-size:12px}
+#badge:before{content:"";background:#e59b29;width:7px;height:7px;border-radius:100%}
+#notice{font-size:13px;color:var(--dim);margin-top:5px}#workspace:not(:empty){display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-bottom:15px;background:#e7edff;padding:12px 16px;border-radius:12px}
+.card,dialog{border:1px solid var(--edge);box-shadow:0 3px 6px #182f5003,0 1px 2px #15234204;background:white;border-radius:17px;padding:22px;min-width:0}
+.kpis,#stats,.grid,.charts{display:grid;gap:18px;grid-template-columns:repeat(4,minmax(0,1fr))}
+.grid{grid-template-columns:repeat(auto-fit,minmax(min(325px,100%),1fr))}
+.charts{grid-template-columns:minmax(0,1.75fr) minmax(315px,1fr);margin:19px 0}
+.metric{padding:18px;position:relative;overflow:hidden}
+.metric .row{gap:9px;flex-wrap:nowrap;color:#536581;font-weight:500;font-size:13px}
+.symbol,.avatar{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:10px;flex:none}
+.num{font-size:clamp(22px,1.95vw,32px);font-weight:700;line-height:1.3;letter-spacing:-1px;margin:11px 0 4px}
+.metric small{font-size:12px}.spark{position:absolute;right:14px;bottom:17px;width:30%;max-width:90px}
+#overview .card h2{font-size:17px}
+.chartTitle{display:flex;align-items:center;justify-content:space-between;gap:9px;flex-wrap:wrap}
+.toggle{display:flex;padding:3px;background:#f0f3f9;border-radius:9px}
+.toggle button{font-size:12px;border:0;background:transparent;color:var(--dim);padding:5px 10px;border-radius:7px}
+.toggle .chosen{background:white;color:#2757de;box-shadow:0 1px 4px #1523421a}
+.plot{height:193px;position:relative;margin:24px 10px 32px 55px}
+.rule{position:absolute;left:0;width:100%;border-top:1px dashed #dfe5ef;pointer-events:none}
+.rule span{position:absolute;right:calc(100% + 9px);transform:translateY(-50%);white-space:nowrap;color:var(--dim);font-size:11px}
+.plot>svg{width:100%;height:100%;position:absolute;overflow:visible;pointer-events:none}
+.tick{position:absolute;top:calc(100% + 8px);color:var(--dim);font-size:11px;transform:translateX(-50%)}
+.mark{position:absolute;height:100%;padding:0;border:0;top:0;background:transparent;border-radius:0;transform:translateX(-50%);max-width:40px}
+.mark:hover,.mark:focus-visible{background:#2757de0a;border:0}
+.mark:before{content:"";height:9px;width:9px;border-radius:50%;background:#315fea;border:2px solid #fff;box-shadow:0 1px 5px #315fea66;position:absolute;left:50%;top:var(--y);transform:translate(-50%,-50%);opacity:0}
+.mark:hover:before,.mark:focus:before,.mark.peak:before{opacity:1}
+.plotInfo{margin-top:8px;color:#52647e;font-size:12px;min-height:18px}
+#trend,#pieCard{display:flex;flex-direction:column}
+#trend .foot{margin-top:auto}
+.foot{font-size:12px;color:var(--dim);padding-top:10px}
+#pie{flex:1;display:flex;flex-direction:column;justify-content:space-evenly}
+.ring{margin:15px auto;width:149px;aspect-ratio:1;border-radius:50%;display:grid;place-items:center;position:relative}
+.ring>div{background:white;border-radius:50%;width:74%;height:74%;display:grid;align-content:center;justify-items:center}
+.ring strong{font-size:23px;line-height:1.25;letter-spacing:-.7px}
+.legend{display:grid;grid-template-columns:1fr 1fr;gap:7px 14px}
+.legend button{padding:4px 0;justify-content:start;border:none;font-weight:500;font-size:12px;gap:6px;color:#50607d}
+.legend b{margin-left:auto;color:var(--ink)}
+.dot{width:9px;height:9px;background:var(--blue);border-radius:3px;display:inline-block}
+.tableWrap,#panel div[style="overflow:auto"]{overflow:auto}
+table{border-collapse:collapse;width:100%;white-space:nowrap;text-align:right;font-size:13px}
+td,th{padding:14px 12px;border-bottom:1px solid #e9edf4}
+td:first-child,th:first-child{text-align:left}
+th{background:#f6f8fb;color:#61708b;font-weight:600;font-size:12px}
+tr:last-child td{border-bottom:0}tbody tr:hover{background:#f8faff}
+.tableWrap{margin:16px -22px 0}
+.tableWrap td:first-child,.tableWrap th:first-child{padding-left:22px}.tableWrap td:last-child,.tableWrap th:last-child{padding-right:22px}
+.avatar{border-radius:50%;font-weight:700}
+#ranking button{color:var(--ink);padding:0;gap:10px;font-weight:600}#ranking button:hover{color:var(--blue)}
+#ranking td:nth-child(2){min-width:120px;font-weight:700}
+.up{color:#007c62}.down{color:#c54250}
+.line,.track{height:9px;border-radius:10px;background:#edf2fa;overflow:hidden;margin:9px 0 18px}
+.line i,.track div{display:block;height:100%;background:var(--blue);border-radius:10px}
+.bar{margin-top:12px;padding:4px 0;display:block;text-align:left;width:100%;border:0}.bar .track{margin-bottom:6px}
+#panel{display:grid;gap:18px;grid-template-columns:minmax(0,1fr)}#panel:empty{display:none}
+#panel .card>h2{margin-bottom:14px}#panel .card+.card{margin-top:16px}#panel>.card+.card,#panel .grid .card,#panel .kpis .card{margin:0}
+#panel input[type=search]{flex:1;min-width:160px}
+#panel .grid .card{overflow:auto}#panel td button{padding:7px 10px}
+#panel .card{overflow-wrap:anywhere}
+#reportForm,#entryForm,#entryForm label{display:grid;gap:10px;min-width:0}
+#entryForm .row label{flex:1}#entryError,#loginError,#err{color:#bc3449}
+#reportForm{max-width:740px}
+textarea{width:100%;height:152px;line-height:1.6;resize:vertical}
+dialog{color:var(--ink);width:min(540px,94%);overflow-wrap:anywhere;max-height:88vh;box-shadow:0 24px 90px #0b153a44}
+dialog::backdrop{background:#12214270;backdrop-filter:blur(4px)}
+dialog .push{display:flex}dialog h2{margin:0 0 12px}dialog input,dialog select{width:100%;margin:5px 0}
+hr{border:0;border-top:1px solid var(--edge);margin:17px 0}
+footer{margin-top:28px;border-top:1px solid var(--edge);padding-top:18px;color:var(--dim);font-size:12px}
+#shade{display:none}
+@media(min-width:1550px){:root{--rail:260px}.metric{padding:22px}.plot{height:226px}.ring{width:176px}}
+@media(max-width:1250px){:root{--rail:206px}.metric{padding:15px}.spark{width:24%}.card{padding:17px}.tableWrap{margin:15px -17px 0}.charts,.grid,.kpis,#stats{gap:13px}.legend{gap:5px 10px}.charts{grid-template-columns:minmax(0,1.52fr) minmax(286px,1fr)}.metric .row{font-size:12px;gap:6px}.brand{font-size:17px}.metric small{font-size:11px}.symbol{width:29px;height:29px}.num{font-size:23px}}
+@media(max-width:1030px){:root{--rail:0px}nav{width:235px;transform:translateX(-100%);transition:transform .2s;visibility:hidden}body.open nav{visibility:visible;transform:none}body.open #shade{position:fixed;inset:0;background:#14234266;z-index:4;display:block}#menu{display:flex}main{padding:22px 3%}.top{padding:12px 3%}}
+@media(max-width:810px){.charts{grid-template-columns:1fr}.kpis,#stats{grid-template-columns:repeat(2,minmax(0,1fr))}.spark{width:32%}.filters{margin-left:0}.top{gap:10px}.plot{height:178px}.legend{max-width:420px;width:100%;margin:auto}.wide{display:none}.metric .row{font-size:13px}}
+@media(max-width:560px){.top{min-height:60px;gap:7px}.flag{display:none}.top strong{font-size:12px;display:block;line-height:1.3}.top a{font-size:10px}.top button{padding:8px;font-size:12px}.top .export{font-size:0;gap:0}main{padding:19px 13px}.toolbar{gap:10px;margin-bottom:13px}.toolbar h1{font-size:24px}.filters{gap:6px;width:100%}.filters label{flex:1;min-width:0}.filters select{width:100%;padding:7px 4px;font-size:12px;height:38px}.filters svg{display:none}.filters button{padding:8px;font-size:12px}#notice{font-size:12px}.metric{padding:12px}.metric .row{font-size:11px;gap:6px}.num{font-size:clamp(17px,4.7vw,23px);letter-spacing:-.7px}.spark{display:none}.kpis,#stats{gap:9px}.symbol{width:24px;height:24px}.symbol svg{width:16px}#overview .card h2,h2{font-size:16px}.charts{margin:12px 0}.plot{height:150px;margin-left:43px}.card{border-radius:14px}.legend button{font-size:12px}.row{gap:8px}.card .push{margin-left:0}.card .row .push{margin-left:auto}td,th{padding:10px}.tableWrap{margin-top:10px}.metric small{font-size:11px}.brand{padding:16px}.ring{width:135px}}
+@media print{nav,button:not(.plain),#shade,#workspace,footer,.filters,header{display:none!important}main{margin:0;padding:0}.card{break-inside:avoid;box-shadow:none}body{background:white}table{white-space:normal;font-size:10px}td,th{padding:4px}.tableWrap,#panel div[style="overflow:auto"]{overflow:visible}*{print-color-adjust:exact}}
+.sourceGrid{grid-template-columns:repeat(auto-fit,minmax(min(245px,100%),1fr))}
+#panel .connection .chartTitle h2{margin:0}.connection .badge{background:#e8f5f2;color:#087763}
+.connection p{color:#536581}.connection a{font-weight:600}#metaResults,#videoOut{margin-top:14px}
+@media(max-width:1030px){body.open{overflow:hidden}}
 </style>
-<style>
-body{font-family:Inter,"Segoe UI",Arial,sans-serif;font-variant-numeric:tabular-nums;background:#f3f6fb}
-main,nav,header section{width:min(1230px,94%)}
-nav{height:68px}header section{padding:28px 0 32px}header{background:linear-gradient(112deg,#0c2346,#153e70)}
-h1{font-size:clamp(26px,3vw,40px);margin:13px 0}#art{width:45%;right:0;max-height:108%}
-#tabs{background:white;padding:6px;border:1px solid #e1e8f4;gap:2px;margin-top:12px}
-#tabs button{padding:12px 11px}#tabs button:not(.active):hover{background:#edf4ff}
-.filters{margin-bottom:15px}.card{min-width:0}.hist{display:flex;gap:clamp(2px,.65vw,10px);height:160px;align-items:end;background:repeating-linear-gradient(0deg,#e4eaf5 0 1px,transparent 1px 40px);margin:16px 0 8px;overflow:auto}
-.hist button{border:0;min-width:6px;flex:1;padding:0;border-radius:5px 5px 0 0}
-.hist button:hover,.hist button:focus{filter:brightness(.72)}
-.muted{font-size:13px;color:#596d86;line-height:1.6;margin-bottom:0}
-#trend{margin-top:18px}.kpis{display:grid;gap:13px;grid-template-columns:repeat(4,minmax(0,1fr))}
-#panel .kpis .card{margin-bottom:0}.kpis .num{margin:8px 0;font-size:clamp(19px,2vw,29px)}
-#workspace{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
-#workspace:empty{display:none}#workspace b{color:#126258}
-[hidden]{display:none!important}#panel p{overflow-wrap:anywhere}
-@media(max-width:850px){.kpis{grid-template-columns:1fr 1fr}.kpis .card{padding:13px}nav{gap:6px}nav button{font-size:12px;padding:8px}#art{opacity:.36}#tabs{flex-wrap:wrap}#tabs button{padding:10px 7px}nav .wide{display:none}}
-@media(max-width:480px){nav strong{font-size:14px}nav svg{width:30px}nav button{font-size:11px;padding:7px}#art{right:-65px;width:67%}#tabs button{font-size:12px}#panel .kpis .num{font-size:18px}.metric small{font-size:12px}}
-@media print{nav,#tabs,button,footer,#workspace,#art{display:none!important}header,body{background:white;color:black}header a,header b{color:black}main{width:100%}.card{break-inside:avoid}#panel table{white-space:normal;font-size:10px}td,th{padding:4px}*{print-color-adjust:exact}}
-</style>
-<nav><svg width="39" height="39" viewBox="0 0 40 40"><rect width="40" height="40" rx="11" fill="#285ee7"/><path d="M5 20Q20 1 35 20Q20 39 5 20Z" fill="white"/><circle cx="20" cy="20" r="7" fill="#285ee7"/><path stroke="white" stroke-width="2" fill="none" d="M16 20l3 3 5-6"/></svg><strong>Иргэдийн хяналт</strong><span class=push></span><button class=plain onclick="method()">Аргачлал</button><button class=wide onclick="downloadData()">↓ Өгөгдөл татах</button><button class=primary id=teamButton onclick="login()">Нэвтрэх</button></nav>
-<header><section><svg id="art" viewBox="0 0 600 300"></svg><article><b>МОНГОЛ УЛС &nbsp; / &nbsp; СОНГУУЛЬ 2027</b><h1>Ерөнхийлөгчийн сонгууль<br>Рейтинг ба зарын зардал</h1><a href="https://montsame.mn/mn/article/DljOQP06wPsHyd_rkiGN5" target="_blank" rel="noopener noreferrer">Санал авах өдөр &nbsp; • &nbsp; 2027 оны 2 дугаар сарын 25 &nbsp; ↗</a></article></section></header>
-<main><style>#entryForm,#entryForm label{display:grid;gap:6px;min-width:0}#entryForm{gap:12px}#entryForm .row label{flex:1}#entryForm input{width:100%}#entryError{color:#aa331b}#ranking td:nth-child(2){min-width:120px}#tabs button{font-size:13px}@media(max-width:1150px){#tabs{flex-wrap:wrap}}</style><div id=workspace></div><div class="row filters"><span class=badge id=badge>● &nbsp; Жишээ өгөгдөл</span><select aria-label="Хугацаа" class=push id=period onchange="render()"><option value="">Бүх хугацаа</option><option value="2027-01">2027 оны 1 сар</option><option value="2027-02">2027 оны 2 сар</option></select><select aria-label="Платформ" id=platform onchange="render()"></select><button class="primary editOnly" onclick="entry()">＋ Бүртгэх</button></div>
-<style>
-#tabs{display:flex;gap:5px;overflow:auto;margin:18px 0 12px;padding:5px;background:#e7edf6;border-radius:12px}
-#tabs button{background:none;white-space:nowrap;border:0;flex:1;padding:12px;color:#415676}
-#tabs button.active{color:white;background:#2158ce}
-#panel{margin:20px 0;min-width:0}#panel .card{margin:14px 0;overflow:auto}
-#panel input,#panel select,dialog input,dialog select{max-width:100%}
-#panel table{border-collapse:collapse;width:100%;white-space:nowrap;text-align:right;font-size:14px}
-#panel th:first-child{text-align:left}#panel small{line-height:1.6}
-#panel .line{height:9px;background:#edf2fb;margin:9px 0 20px;border-radius:10px;overflow:hidden}
-.line i{display:block;background:#326ae6;height:100%}
-#panel .grid{grid-template-columns:repeat(auto-fit,minmax(min(285px,100%),1fr))}
-#panel input[type=search]{flex:1;min-width:165px}
-textarea{border:1px solid #bac7da;border-radius:8px;padding:10px;font:14px Arial}
-#reportForm{display:grid;gap:12px}.primary{background:#245ccc;color:white}.primary:hover{background:#184591}
-#notice{color:#844e14;background:#fff6e5;padding:12px 16px;border-radius:10px;font-size:14px;line-height:1.55}
-@media(max-width:600px){nav{height:62px}nav button{padding:7px}#tabs{flex-wrap:wrap}#tabs button{font-size:12px;padding:9px}#stats{grid-template-columns:1fr 1fr}#stats .metric:first-child{grid-column:span 2}.metric{gap:7px}.icon{padding:7px}.card{min-width:0}h1{font-size:26px}.filters .badge{margin:0}#panel .row>*{max-width:100%}}
-</style>
-<style>
-#tabs{flex-wrap:wrap}#tabs button{font-size:13px;padding:11px 8px}
-#tabs button.active{box-shadow:0 3px 8px #164baa22}
-#panel a{overflow-wrap:anywhere}#panel .badge{display:inline-block}
-#panel h2{line-height:1.35;overflow-wrap:anywhere}
-@media(max-width:680px){#tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}#tabs button{font-size:12px;white-space:normal;padding:7px 3px;min-height:41px}}
-</style><div id=notice></div><div id=tabs></div><div id=panel></div><div id=overview>
-<div id=stats class=grid></div><div id=trend></div><section class=card style="margin-top:20px"><div class=row><h2>Нэр дэвшигчдийн рейтинг</h2><button class="push editOnly" onclick="entry('poll')">Судалгаа оруулах</button></div><p id=sourceInfo></p><div style="overflow:auto"><table style="border-collapse:collapse;white-space:nowrap;width:100%;text-align:right;font-size:14px"><thead><tr><th style="text-align:left">Нэр дэвшигч</th><th>Дэмжлэг ↓</th><th>Өөрчлөлт</th><th>Зар</th><th>Зардал</th><th>Нэг зарын дундаж</th></tr></thead><tbody id=ranking></tbody></table></div><p><small>Өөрчлөлтийг өмнөх судалгаатай харьцуулж хувийн нэгжээр үзүүлэв. Дээрх шүүлтүүр зөвхөн зарын мэдээлэлд үйлчилнэ.</small></p></section>
-<style>td,th{padding:14px 9px;border-bottom:1px solid #e4eaf3}th{background:#f5f8fc;color:#526783}td:first-child{text-align:left}td button{padding:4px;color:#2659cb}td:nth-child(2){font-size:19px;font-weight:bold}</style>
-<div class="grid charts"><div class=card><h2>Нэр дэвшигчдийн зардал</h2><small>Нэр дээр дарж зарын задаргааг үзнэ үү.</small><div id=bars></div></div><div class=card><h2>Платформын эзлэх хувь</h2><div id=pie></div></div></div>
-<div class=card style="margin-top:20px"><h2>Зардлын дүгнэлт</h2><p id=summary></p><small>Зөвхөн оруулсан заруудыг тооцсон. Сонгуулийн нийт зардлыг илэрхийлэхгүй.</small></div>
-</div><footer class=row><p style="width:100%;margin:0 0 4px"><b>Үнэгүй үйлчилгээ</b> · Нийтийн тайланг бүртгэлгүй үзэж, татаж авах боломжтой.</p><button onclick="method()">Эх сурвалж ба аргачлал</button><button class=editOnly onclick="upload()">Өгөгдөл оруулах</button><button id=reset onclick="clearLocal()">Локал багцыг арилгах</button></footer></main>
-<dialog id=modal><button class=push onclick="modal.close()">Хаах ×</button><div id=content></div></dialog>
+</head>
+<body>
+<div id=shade onclick="drawer(false)"></div>
+<nav aria-label="Үндсэн цэс">
+<div class=brand><svg width="40" height="40" viewBox="0 0 40 40"><rect width="40" height="40" rx="12" fill="#3768fa"/><path d="M4 20Q20 1 36 20Q20 39 4 20Z" fill="white"/><circle cx="20" cy="20" r="7" fill="#3262ef"/><path stroke="white" stroke-width="2.3" fill="none" d="M16 20l3 3 5-6"/></svg><div>Иргэдийн<em>ХЯНАЛТ</em></div></div>
+<div id=tabs></div>
+<div class=sidefoot><button class=sidehelp onclick="method()"><span data-icon="help"></span>Аргачлал</button>
+<svg id=land viewBox="0 0 260 107" aria-hidden=true><defs><linearGradient id=night x2="0" y2="1"><stop stop-color="#101e3d"/><stop offset="1" stop-color="#244684"/></linearGradient></defs><path fill="url(#night)" d="M0 0h260v107H0z"/><circle cx="188" cy="52" r="28" fill="#ffd68d"/><path d="M0 44L42 27 80 44 107 36 159 62 221 39 260 59V107H0" fill="#395e99"/><path d="M0 68L68 44 127 62 166 52 221 73 260 59V107H0" fill="#284675"/><path d="M0 84Q74 55 150 78T260 72V107H0" fill="#172c55"/><path d="M48 77V65L68 56H82L101 65V77Z" fill="#b8caeb"/><path d="M47 65H102M47 73H102M65 56H84" stroke="#6583b9" stroke-width="2"/><path d="M69 77V66h9v11" fill="#2b487c"/><path d="M0 89Q62 65 132 83T260 88V107H0" fill="#122546"/><g fill="#b3c8ef"><circle cx="24" cy="15" r="1"/><circle cx="145" cy="18" r="1"/><circle cx="98" cy="7" r="1"/><circle cx="235" cy="26" r="1"/></g></svg></div>
+</nav>
+<header><div class=top>
+<button id=menu aria-label="Цэс" aria-expanded="false" onclick="drawer(true)" data-icon="menu"></button>
+<div class=flag aria-hidden=true><svg viewBox="0 0 34 22" width="34" height="22"><g fill="#ffd846"><path d="M1 10h1.6v8H1zM8 10h1.6v8H8zM3 10h4.5L5.2 11.3zM3 16.7h4.5L5.2 18zM3 11.6h4.5v.6H3zM3 15.9h4.5v.6H3zM3 7a2.3 2.3 0 0 0 4.6 0A2.7 2.7 0 0 1 3 7M5.2 2.3C5 3.3 4 4.1 4.7 4.7Q6.4 5.3 5.2 2.3"/><circle cx="5.25" cy="6.5" r="1.5"/><circle cx="5.25" cy="14" r="1.6"/></g></svg></div>
+<div><strong>Ерөнхийлөгчийн сонгууль 2027</strong><a href="https://montsame.mn/mn/article/DljOQP06wPsHyd_rkiGN5" target="_blank" rel="noreferrer">Санал авах өдөр · 2027.02.25 ↗</a></div>
+<span class=push></span>
+<button class=export aria-label="Тайлан татах" onclick="exportMenu()"><span data-icon="download"></span>Тайлан татах</button>
+<button id=teamButton class=primary onclick="login()">Нэвтрэх</button>
+</div></header>
+<main><div class=wrap>
+<div id=workspace></div>
+<div class=toolbar><div><div class=row><h1 id=headline>Сонгуулийн тойм</h1><span class=badge id=badge></span></div><div id=notice></div></div>
+<div class="row filters push" id=filters>
+<label><span data-icon="calendar"></span><select aria-label="Хугацаа" id=period onchange="render()"><option value="">Бүх хугацаа</option><option value="2027-01">2027 оны 1 сар</option><option value="2027-02">2027 оны 2 сар</option></select></label>
+<label><span data-icon="layers"></span><select aria-label="Платформ" id=platform onchange="render()"></select></label>
+<button class="primary editOnly" onclick="entry()">＋ Бүртгэх</button>
+</div></div>
+<div id=panel></div>
+<div id=overview>
+<div id=stats></div>
+<div class=charts><div class=card id=trend></div><div class=card id=pieCard><div class=chartTitle><h2>Платформын эзлэх хувь</h2><small>Зардлаар</small></div><div id=pie></div></div></div>
+<section class=card><div class=chartTitle><h2>Нэр дэвшигчдийн рейтинг</h2><button class=plain onclick="go(1)">Харьцуулах →</button></div><small id=sourceInfo></small>
+<div class=tableWrap><table><thead><tr><th>Нэр дэвшигч</th><th>Дэмжлэг ↓</th><th>Өөрчлөлт</th><th>Зар</th><th>Зардал</th><th>Нэг зарын дундаж</th></tr></thead><tbody id=ranking></tbody></table></div>
+<div class=row><small>Өөрчлөлтийг хувийн нэгжээр үзүүлэв. Шүүлтүүр зөвхөн зарт үйлчилнэ.</small><button class="editOnly plain push" onclick="entry('poll')">Судалгаа оруулах</button></div></section>
+<div class="grid charts"><section class=card><h2>Нэр дэвшигчдийн зардал</h2><div id=bars></div></section><section class=card><h2>Гол дүгнэлт</h2><p id=summary></p><small>Зөвхөн бүртгэсэн зарын дүнг нэгтгэсэн. Сонгуулийн нийт зардал үүнээс өөр байж болно.</small><p><button class=plain onclick="go(7)">Шинжилгээ үзэх →</button></p></section></div>
+</div>
+<footer class=row><span>Иргэдийн хяналт · Нийтийн тайланг бүртгэлгүй, үнэгүй үзнэ.</span><button class="plain push" onclick="method()">Аргачлал</button><button class="editOnly plain" onclick="upload()">Өгөгдөл оруулах</button><button class=plain id=reset onclick="clearLocal()">Локал багцыг арилгах</button></footer>
+</div></main>
+<dialog id=modal><button class="push plain" onclick="modal.close()">Хаах ×</button><div id=content></div></dialog>
 <script>
-const repeat=(n,f)=>Array.from({length:n},(_,i)=>f(i)).join('')
-art.innerHTML='<circle cx="335" cy="185" r="140" fill="#ffce83"/>'+repeat(3,i=>'<circle cx="335" cy="185" r="'+(155+i*18)+'" fill="none" stroke="#ffffff23"/>')+'<path fill="#456597" d="M0 249L90 188 137 205 230 154 420 202 530 139 600 165V300H0Z"/><path fill="#264777" d="M0 275L176 192 357 240 525 178 600 203V300H0Z"/><g stroke="#a8c5ea" fill="#173966"><path d="M76 282V174H555V282Z"/>'+repeat(30,i=>'<path d="M'+(86+i*15.5)+' 185h7v74h-7Z M'+(86+i*15.5)+' 219h7"/>')+'<path d="M65 178v-9H565v9Z M190 279V150H445V279Z M180 151v-9H454v9Z M197 142l120-26 120 26Z M317 116V64"/><path fill="#e84d57" stroke="none" d="M318 65q20-8 44 0v23q-24-8-44 0Z"/><path fill="#367dec" stroke="none" d="M332 62h15v23h-15Z"/>'+repeat(8,i=>'<path fill="#698ab6" d="M'+(200+i*32)+' 159h10v111h-10Z"/>')+'<path d="M283 270v-41q0-40 34-40t34 40v41Z M61 270H567v8H61Z M45 278H580v8H45Z M30 286H595v8H30Z M10 294H600v9H10Z"/></g>'
-const names=['А','Б','В','Г'],net=['Facebook','Instagram','YouTube','TikTok'],colors=['#3367e9','#9059df','#ff765f','#14afaa']
+const names=['А','Б','В','Г'],net=['Facebook','Instagram','YouTube','TikTok'],colors=['#315fea','#9058e1','#f66859','#00ac99']
 let demo=true,data=names.flatMap((n,i)=>Array.from({length:32-i*5},(_,j)=>['Нэр дэвшигч '+n,net[j%10<5?0:j%10<8?1:j%10-6],'2027-0'+(j%3?2:1)+'-'+String(1+j%24).padStart(2,'0'),(180-i*28+j%7*15)*10000,''])),rows,groups
 const fmt=x=>x.toLocaleString('en-US')+' ₮',sum=a=>a.reduce((s,r)=>s+r[3],0),esc=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;')
 platform.innerHTML='<option value="">Бүх платформ</option>'+net.map(n=>'<option>'+n+'</option>').join('')
@@ -71,24 +175,23 @@ let list=poll?poll.results.slice():[]
 for(let n of people())if(!list.some(r=>r[0]===n))list.push([n,null,null])
 ranking.innerHTML=list.sort((a,b)=>(b[1]??-1)-(a[1]??-1)).map(([n,x,y],i)=>{
 let a=rows.filter(r=>r[0]===n)
-return '<tr><td><button class=plain onclick="profile('+i+')">'+esc(n)+' ›</button></td><td>'+(x==null?'—':x+'%<div style="height:5px;background:#e4ebfa;border-radius:5px;margin-top:6px"><div style="height:100%;background:#3468e9;border-radius:5px;width:'+x+'%"></div></div>')+'</td><td>'+(x==null?'—':(x>y?'+':'')+Number((x-y).toFixed(2))+' нэгж')+'</td><td>'+a.length+'</td><td>'+(a.length?fmt(sum(a)):'—')+'</td><td>'+(a.length?fmt(Math.round(sum(a)/a.length)):'—')+'</td></tr>'}).join('')
+const tone=accents[people().indexOf(n)%4]
+return '<tr><td><button class=plain onclick="profile('+i+')"><span class=avatar style="background:'+tone+'16;color:'+tone+'">'+esc(demo?n.slice(-1):n.slice(0,1))+'</span>'+esc(n)+' ›</button></td><td>'+(x==null?'—':x+'%<div style="height:5px;background:#e4ebfa;border-radius:5px;margin-top:6px"><div style="height:100%;background:#3468e9;border-radius:5px;width:'+x+'%"></div></div>')+'</td><td>'+(x==null?'—':'<span class="'+(x>y?'up':x<y?'down':'')+'">'+(x>y?'↗ +':x<y?'↘ ':'')+Number((x-y).toFixed(2))+' нэгж</span>')+'</td><td>'+a.length+'</td><td>'+(a.length?fmt(sum(a)):'—')+'</td><td>'+(a.length?fmt(Math.round(sum(a)/a.length)):'—')+'</td></tr>'}).join('')
 window.profile=i=>{let [n,x,y]=list[i],a=rows.filter(r=>r[0]===n);show('<h2>'+esc(n)+'</h2>'+(x==null?'Рейтинг байхгүй':sourceInfo.innerHTML+'<p>Дэмжлэг • '+y+'% → '+x+'%</p>')+'<hr><b>'+badge.textContent+'</b><p>Сонгосон зарын зардалд эзлэх хувь • '+(rows.length&&a.length?(sum(a)/sum(rows)*100).toFixed(1)+'%':'—')+'</p>'+net.map(k=>{let b=a.filter(r=>r[1]===k);return '<p>'+k+' · '+b.length+' зар · '+(b.length?fmt(sum(b)):'—')+'</p>'}).join('')+(a.length?'<button onclick="detail('+groups.findIndex(g=>g[0]===n)+')">Бүх зарыг үзэх</button>':'Зар бүртгэгдээгүй.'))}
 }
 function render(){
 reset.hidden=demo;reset.style.display=demo?'none':'flex'
-badge.textContent=demo?'●  Жишээ өгөгдөл':'●  Оруулсан өгөгдөл • Баталгаажаагүй'
+badge.textContent=demo?'Жишээ өгөгдөл':publicSpace?'Нийтэлсэн':team?'Багийн орчин':'Хувийн багц'
 rows=data.filter(r=>r[2].startsWith(period.value)&&(!platform.value||platform.value===r[1]))
 groups=[...new Set(rows.map(r=>r[0]))].map(n=>[n,rows.filter(r=>r[0]===n)]).sort((a,b)=>sum(b[1])-sum(a[1]))
 rank();let t=sum(rows),pct=x=>(100*x/t).toFixed(1)+'%'
-stats.innerHTML=['Зарын зардал','Нийт зар','Зартай нэр дэвшигч'].map((s,i)=>'<div class="card metric"><div class=icon style="background:'+colors[i]+'15;color:'+colors[i]+'"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="1.8"><path d="'+['M3 6h18v14H3z M3 6l14-4v4 M21 11h-7v5h7','M3 9h5l12-5v15L8 14H3z M7 14l2 7h4l-2-6 M8 9v5','M2 21v-2a7 6 0 0114 0v2 M9 3a4 4 0 100 8 4 4 0 100-8 M16 3q7 4 0 8 M17 14q5 1 5 7'][i]+'"/></svg></div><div><small>'+s+'</small><div class=num>'+[fmt(t),rows.length,groups.length][i]+'</div></div></div>').join('')
+metricTiles()
+platforms()
 bars.innerHTML=groups.map(([n,a],i)=>'<button class=bar onclick="detail('+i+')"><div class=row>'+esc(n)+'<span class=push>'+fmt(sum(a))+'</span></div><div class=track><div style="width:'+sum(a)/sum(groups[0][1])*100+'%"></div></div></button>').join('')||'<p>Зар олдсонгүй.</p>'
-let offset=0,segments=[],legend=''
-net.forEach((n,i)=>{let x=sum(rows.filter(r=>r[1]===n));if(!x)return;segments.push(colors[i]+' '+offset+'% '+(offset+=100*x/t)+'%');legend+='<div class=legend><span class=dot style="background:'+colors[i]+'"></span>'+n+'<b class=push>'+pct(x)+'</b></div>'})
-pie.innerHTML=t?'<div class=ring style="background:conic-gradient('+segments+')"><div><strong>'+rows.length+'</strong><small>зар</small></div></div>'+legend:'—'
 summary.textContent=t?(demo?'Жишээ тооцоогоор ':'')+groups.filter(g=>sum(g[1])===sum(groups[0][1])).map(g=>g[0]).join(', ')+' хамгийн их зардалтай ('+pct(sum(groups[0][1]))+'). Нэг зарын дундаж зардал '+fmt(Math.round(t/rows.length))+'.':'Сонголтоо өөрчилнө үү.'
 draw()
 }
-function show(html){content.innerHTML=html;if(!modal.open)modal.showModal();modal.scrollTop=0}
+function show(html){if(document.body)drawer(false);content.innerHTML=html;if(!modal.open)modal.showModal();modal.scrollTop=0}
 function detail(i){let [n,a]=groups[i];show('<h2>'+esc(n)+'</h2>'+badge.textContent+'<p>'+a.length+' зар • '+fmt(sum(a))+'</p>'+a.map(r=>'<hr>'+r[2]+' · '+r[1]+' · '+fmt(r[3])+(demo?'':' <a rel="noopener noreferrer" target="_blank" rel="noopener noreferrer" href="'+esc(r[4])+'">Эх сурвалж ↗</a>')).join(''))}
 function method(){show('<h2>Эх сурвалж ба аргачлал</h2><p>Жишээ горим дахь бүх нэр, зар, дүн зохиомол. Бодит зар автоматаар татахгүй. <a href="https://www.facebook.com/ads/library/" target="_blank" rel="noopener noreferrer">Meta Ad Library ↗</a> зэрэг сангаас зарын эх сурвалжийг шалгана уу.</p><p>Нэг мөр нэг зар. Тухайн зарын нийт дүнг эхэлсэн сараар нь тооцно. Хувь нь сонгосон заруудын нийт зардалд эзлэх хэмжээ. Дундаж нь нийт дүнг зарын тоонд хуваасан утга.</p><p>Ижил зарыг давхар оруулахгүй. Дүн нь интервалаар өгөгдсөн бол яг дүн гэж бүртгэхгүй. Зар захиалагчийг тусад нь нягтална уу.</p>')}
 const $=id=>document.getElementById(id)
@@ -109,11 +212,13 @@ sampleNames.forEach((name,i)=>{
  extra.promises.push([name,topics[i],['Сургалтын тэтгэлгийн тайланг жил бүр нээлттэй болгох','Жижиг бизнесийн санхүүжилтийн тайланг нийтлэх','Хөдөө орон нутгийн эмчийн хүртээмжийн судалгаа хийх','Ойжуулалтын үр дүнг жил бүр тайлагнах'][i],'Санал болгосон',''])
 })
 function draw(){
- $('notice').textContent=demo?'ТУРШИЛТ  ·  Бүх нэр, рейтинг, зар, санхүү, амлалт зохиомол. Бодит сонгуулийн үр дүн биш.':'Импортолсон мэдээлэл • Эх сурвалжийг бие даан шалгана уу.'
- $('tabs').innerHTML=[0,7,10,1,2,3,4,9,5,6,8,11].filter(i=>!publicSpace||![8,11].includes(i)).map(i=>'<button class="'+(current===i?'active':'')+'" onclick="current='+i+';draw()">'+sections[i]+'</button>').join('')
+ $('notice').textContent=demo?'Туршилтын нэр, рейтинг, зардал. Бодит сонгуулийн дүн биш.':'Оруулсан мэдээллийг эх сурвалжтай нь тулгана уу.'
+ navItems()
  teamBanner()
  $('overview').hidden=current!==0
  $('period').disabled=$('platform').disabled=current>2&&current!==7
+ const previousNames=[$('one')?.value,$('two')?.value]
+ const previousQuery=$('query')?.value||'',previousOrder=$('order')?.selectedIndex||0
  $('panel').innerHTML=''
  if(current===9)return factPage()
  if(current===10)return dayPage()
@@ -122,15 +227,20 @@ function draw(){
  if(current===0||current===7)return insight()
  if(current===1){
  $('panel').innerHTML='<div class=row><select aria-label="Эхний нэр" id=one onchange="compare()">'+options(people())+'</select> болон <select aria-label="Дараагийн нэр" id=two onchange="compare()">'+options(people())+'</select></div><div id=cmp></div>'
- $('two').selectedIndex=people().length>1?1:0;compare()
+ $('two').selectedIndex=people().length>1?1:0
+ for(const [i,key] of ['one','two'].entries())if(people().includes(previousNames[i]))$(key).value=previousNames[i]
+ compare()
  }else if(current===2){
- $('panel').innerHTML='<div class=row><input id=query type=search oninput="archive()" placeholder="Нэр, захиалагч, сэдэв, бүсээр хайх"><select id=order onchange="archive()"><option>Сүүлийн зар</option><option>Өндөр зардал</option></select><button onclick="downloadData(filtered)">JSON татах</button></div><div id=archiveList></div>';archive()
+ $('panel').innerHTML='<div class=row><input id=query type=search oninput="archive()" placeholder="Нэр, захиалагч, сэдэв, бүсээр хайх"><select id=order onchange="archive()"><option>Сүүлийн зар</option><option>Өндөр зардал</option></select><button onclick="downloadData(filtered)">JSON татах</button></div><div id=archiveList></div>'
+ $('query').value=previousQuery;$('order').selectedIndex=previousOrder;archive()
  }else if(current===3||current===4){
  $('panel').innerHTML='<div class=row><select aria-label="Нэрээр шүүх" onchange="records()" id=person><option value="">Бүх нэр дэвшигч</option>'+options(people())+'</select><select aria-label="Ангилал" id=category onchange="records()"><option value="">Бүх ангилал</option>'+options([...new Set((current===3?extra.finance:extra.promises).map(r=>r[current===3?2:1]))])+'</select></div><div id=ledger></div>';records()
  }else if(current===5)report()
  else {$('panel').innerHTML=card('Өгөгдөл ба аргачлал','<p>Бүтэн багцыг JSON хэлбэрээр татаж, загварын дагуу засварлаад оруулна. Багийн горимд засварыг удирдлагын самбараас хадгална. Хувийн горимд зөвхөн энэ хөтөч дээр хадгална. Хувийн мэдээлэл оруулахгүй.</p><div class=row><button onclick="saveFile(bundle(),demo?\'example.json\':\'election.json\')">Багц татах</button><button class=editOnly onclick="upload()">Багц оруулах</button><button onclick="method()">Аргачлал</button><button class=localOnly onclick="clearLocal()">Түр өгөгдөл арилгах</button></div>')+card('Мэдээлэл шалгах','<p><a href="https://www.gec.gov.mn/">Сонгуулийн ерөнхий хороо ↗</a> · <a href="https://www.facebook.com/ads/library/">Meta Ad Library ↗</a> · <a href="https://adstransparency.google.com/">Google Ads Transparency Center ↗</a></p><small>Эдгээр сангийн хамрах хүрээ ялгаатай. Зар олдоогүй нь зардал гараагүйг батлахгүй. Рейтингийг зарын тоо, лайк, үзэлтээр тооцохгүй.</small>');teamBanner()}
 }
 function compare(){
+ if(!people().length){$('cmp').innerHTML=card('Мэдээлэл алга','Нэр дэвшигч бүртгэсний дараа харьцуулах боломжтой.');return}
+ if($('one').value&&$('one').value===$('two').value&&people().length>1){$('cmp').innerHTML=card('Харьцуулалт','Хоёр өөр нэр дэвшигч сонгоно уу.');return}
  $('cmp').innerHTML='<div class=grid>'+[...new Set([$('one').value,$('two').value])].filter(Boolean).map(n=>{
  const a=rows.filter(r=>r[0]===n),person=extra.people.find(r=>r.name===n),result=poll?.results.find(r=>r[0]===n)
  const total=i=>a.length&&a.every(r=>Number.isFinite(r[i]))?a.reduce((s,r)=>s+r[i],0).toLocaleString('en-US'):'—'
@@ -176,9 +286,47 @@ function saveFile(obj,name){
  let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([typeof obj==='string'?obj:JSON.stringify(obj,null,2)],{type:name.endsWith('.csv')?'text/csv':'application/json'}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)
 }
 function downloadData(a=rows){saveFile(a,demo?'example-ads.json':'ads.json')}
-function upload(){if(publicSpace||team?.role==='viewer')return;
- show('<h2>Өгөгдөл оруулах</h2><p>JSON багц эсвэл зарын жагсаалт оруулна уу. Нэг мөр нь нэр, платформ, огноо, төгрөгөөрх дүн, давтагдахгүй HTTPS холбоос агуулна. Багц оруулбал өмнөх локал мэдээлэл солигдоно.</p><input type=file accept=".json" id=fileInput><textarea id=raw></textarea><p id=err></p><button onclick="applyData()">Шалгаж хадгалах</button>')
- $('fileInput').onchange=async e=>{$('raw').value=await e.target.files[0].text()}
+const csvColumns=['candidate','platform','date','amount_mnt','url','payer','topic','impressions','likes','comments','shares','region']
+function parseAdsCSV(source){
+ let lines=[],row=[],value='',quoted=false
+ const rawText=source.replace(/^\uFEFF/,'').replace(/\r\n?/g,'\n')+'\n'
+ for(let i=0;i<rawText.length;i++){
+  let ch=rawText[i]
+  if(ch==='"'){
+   if(quoted&&rawText[i+1]==='"'){value+='"';i++}
+   else quoted=!quoted
+  }else if(!quoted&&(ch===','||ch==='\n')){
+   row.push(value.trim());value=''
+   if(ch==='\n'){if(row.some(Boolean))lines.push(row);row=[]}
+  }else value+=ch
+ }
+ const header=lines.shift()||[]
+ if(quoted||![5,12].includes(header.length)||!header.every((v,i)=>v===csvColumns[i])||!lines.length)throw Error('CSV загварын баганын нэр, дараалал болон мөрүүдийг шалгана уу.')
+ return lines.map((r,i)=>{
+  if(r.length!==header.length)throw Error('CSV мөр '+(i+2)+' буруу байна.')
+  for(const k of [3,7,8,9,10]){
+   if(k>=r.length)continue
+   if(k!==3&&r[k]===''){r[k]=null;continue}
+   if(!/^\d+$/.test(r[k]))throw Error('CSV мөр '+(i+2)+' дээр бүхэл тоо шаардлагатай.')
+   r[k]=Number(r[k])
+  }
+  return r
+ })
+}
+function upload(){
+ if(publicSpace||team?.role==='viewer')return
+ show('<h2>Өгөгдөл оруулах</h2><p>CSV болон JSON зарын жагсаалтыг одоогийн бүртгэлд нэмнэ. Бүтэн JSON багц оруулбал өмнөх мэдээлэл солигдоно. Жишээ мөрүүд хадгалагдахгүй.</p><button class=plain id=csvTemplate>CSV загвар татах ↓</button><input type=file accept=".csv,.json" id=fileInput><textarea id=raw aria-label="CSV эсвэл JSON"></textarea><p id=err role=alert></p><button class=primary onclick="applyData()">Шалгаж оруулах</button>')
+ $('csvTemplate').onclick=()=>saveFile('\uFEFF'+csvColumns.join(',')+'\r\n','ads-template.csv')
+ $('fileInput').onchange=async e=>{const file=e.target.files[0];if(!file)return;if(file.size>2000000){$('err').textContent='Файлын дээд хэмжээ 2 MB.';return}$('raw').value=await file.text()}
+}
+function applyData(){
+ try{
+ const source=$('raw').value.trim()
+ let pack=/^[\[{]/.test(source)?JSON.parse(source):parseAdsCSV(source)
+ if(Array.isArray(pack)){if(!demo)pack={...bundle(),ads:[...data,...pack]}}
+ else if(!demo&&!confirm('Одоогийн багцыг бүхэлд нь солих уу?'))return
+ loadData(pack);persist();modal.close()
+ }catch(e){$('err').textContent='Оруулсангүй. '+(e.message||'Судалгааг шалгана уу.')}
 }
 const valid=s=>typeof s==='string'&&s.trim()&&s.length<=2048
 const dateOk=s=>valid(s)&&/^\d{4}-\d\d-\d\d$/.test(s)&&new Date(s).toISOString().slice(0,10)===s
@@ -198,7 +346,7 @@ function loadData(b){
  data=ads;extra={people,finance,promises,checks};poll=p;demo=false;period.value=platform.value='';current=0;render()
 }
 function persist(){if(team){dirty=true;current=8;draw();return}if(publicSpace)return;try{localStorage.setItem('irged.v2',JSON.stringify(bundle()))}catch{$('notice').textContent+=' • Хөтөч дээр хадгалах боломжгүй. Багцыг татаж авна уу.'}}
-function applyData(){try{loadData(JSON.parse($('raw').value));persist();modal.close()}catch(e){$('err').textContent='Формат буруу. '+(e.message||'Судалгааг шалгана уу.')}}
+
 function clearLocal(){if(team||publicSpace)return;if(confirm('Энэ хөтөч дээр оруулсан багцыг арилгах уу?')){localStorage.removeItem('irged.v2');location.reload()}}
 const safeRatio=(num,den,scale=1)=>den>0?num*scale/den:null
 const percent=v=>v==null?'—':v.toFixed(1)+'%'
@@ -221,19 +369,105 @@ function splitBy(a,key){
  for(const r of a){const k=r[key]||'Тодорхойгүй';if(!map.has(k))map.set(k,[]);map.get(k).push(r)}
  return [...map].sort((a,b)=>sum(b[1])-sum(a[1]))
 }
-function series(a){
- const dates=splitBy(a,2).sort((x,y)=>x[0].localeCompare(y[0]))
- if(!dates.length)return '<p>Сонгосон хугацаанд зар бүртгэгдээгүй.</p>'
- const max=Math.max(...dates.map(d=>sum(d[1])))
- const peak=dates.filter(d=>sum(d[1])===max).map(d=>d[0].slice(5)).join(', ')
- return '<div class="row"><small>Зар эхэлсэн өдрөөр • ₮</small><b id=readout class=push>Оргил '+peak+' · '+fmt(max)+'</b></div><div class=hist>'+dates.map(([d,b],i)=>{
- const label=d+' · '+b.length+' зар · '+fmt(sum(b))
- return '<button title="'+label+'" aria-label="'+label+'" onfocus="readout.textContent=this.title" onmouseover="readout.textContent=this.title" style="height:'+Math.max(2,100*sum(b)/max)+'%;background:'+(sum(b)===max?'#079787':'#4274f4')+'"></button>'
- }).join('')+'</div><div class=row><small>'+dates[0][0]+'</small><small class=push>'+dates.at(-1)[0]+'</small></div><p class=muted>Зар бүрийн нийт дүнг эхэлсэн өдөрт нь тооцов. Бүртгэлгүй өдрүүдийг алгассан.</p>'
+const paths={
+ 0:'M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z',
+ 1:'M4 4v16h16 M8 16V9m5 7V5m5 11v-4',
+ 2:'M3 9h5l12-5v15L8 14H3z M7 14l2 7h4l-2-6 M8 9v5',
+ 3:'M3 6h18v14H3z M3 6l14-4v4 M21 11h-7v5h7',
+ 4:'M3 5q5-2 9 1 4-3 9-1v15q-5-2-9 1-4-3-9-1z M12 6v15',
+ 5:'M3 4h18v13H9l-6 4z M7 9h10M7 13h6',
+ 6:'M4 6a8 3 0 1 0 16 0 8 3 0 1 0-16 0v12a8 3 0 0 0 16 0V6 M4 12a8 3 0 0 0 16 0',
+ 7:'M3 18l6-7 4 4 8-10 M15 5h6v6',
+ 8:'M2 21v-2a7 6 0 0 1 14 0v2 M9 3a4 4 0 1 0 0 8 4 4 0 1 0 0-8 M16 3q7 4 0 8 M17 14q5 1 5 7',
+ 9:'M12 2l8 3v7q0 6-8 10-8-4-8-10V5z M8 12l3 3 5-6',
+ 10:'M5 3h10l4 4v14H5z M14 3v5h5M9 12h6M9 16h6',
+ 11:'M10 14l4-4 M8 11l-4 4a4 4 0 0 0 6 6l4-4 M16 13l4-4a4 4 0 0 0-6-6l-4 4',
+ menu:'M3 5h18M3 12h18M3 19h18',help:'M12 2a10 10 0 1 0 .01 0 M9 9a3 3 0 1 1 5 2l-2 2v1M12 17h.1',
+ calendar:'M3 5h18v16H3z M3 10h18M8 3v4m8-4v4',layers:'M2 7l10-5 10 5-10 5z M2 12l10 5 10-5 M2 17l10 5 10-5',
+ download:'M12 3v12m-5-5 5 5 5-5 M4 15v5h16v-5',eye:'M2 12Q12-3 22 12 12 27 2 12Z M9 12a3 3 0 1 0 6 0 3 3 0 1 0-6 0'
 }
+function icon(key,size=18){return '<svg width="'+size+'" height="'+size+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.7" aria-hidden="true"><path d="'+paths[key]+'"/></svg>'}
+for(const el of document.querySelectorAll?.('[data-icon]')||[])el.innerHTML=icon(el.dataset.icon)
+function drawer(open){
+ document.body.classList.toggle('open',open)
+ $('menu').setAttribute('aria-expanded',open?'true':'false')
+}
+window.addEventListener?.('keydown',e=>{if(e.key==='Escape')drawer(false)})
+function go(page){
+ drawer(false);current=page;draw();window.scrollTo(0,0)
+}
+function navItems(){
+ const titles={0:'ХЯНАЛТ',3:'ИЛ ТОД БАЙДАЛ',6:'ХЭРЭГСЭЛ'}
+ $('tabs').innerHTML=[0,7,10,1,2,3,4,9,5,6,8,11].filter(i=>!publicSpace||![8,11].includes(i)).map(i=>(titles[i]?'<div class=group>'+titles[i]+'</div>':'')+'<button '+(i===current?'class=active aria-current=page':'')+' onclick="go('+i+')">'+icon(i,19)+sections[i]+'</button>').join('')
+ $('headline').textContent=current===0?'Сонгуулийн тойм':sections[current]
+ $('filters').hidden=![0,1,2,7].includes(current)
+}
+function exportMenu(){
+ show('<h2>Тайлан татах</h2><p>Зарын мэдээлэлд сонгосон сар болон платформын шүүлтүүр үйлчилнэ.</p><div class=row><button onclick="csv()">Шинжилгээ · CSV</button><button onclick="downloadData()">Зар · JSON</button><button onclick="saveFile(bundle(),demo?\'example.json\':\'election.json\')">Бүтэн багц · JSON</button><button class=primary onclick="modal.close();window.print()">PDF / Хэвлэх</button></div>')
+}
+const accents=['#315fe9','#8155df','#03998a','#da831c']
+function metricTiles(){
+ const a=analyse(rows)
+ const buckets=splitBy(rows,2).sort((x,y)=>x[0].localeCompare(y[0])).map(x=>x[1])
+ const values=[rows.length?fmt(a.total):'—',number(rows.length),number(a.views),percent(a.rate)]
+ const notes=['Төгрөгөөр',groups.length+' нэр дэвшигч',a.coverage+' зарын дүн',a.complete+' бүрэн мөр']
+ const getters=[sum,b=>b.length,b=>analyse(b).views,b=>analyse(b).rate]
+ $('stats').innerHTML=['Зарын зардал','Нийт зар','Харагдалт','Оролцооны хувь'].map((s,i)=>{
+ const c=accents[i],v=buckets.map(getters[i]),min=Math.min(...v),span=Math.max(...v)-min||1
+ const spark=v.length>1&&v.every(Number.isFinite)?'<svg class=spark viewBox="0 0 90 31" aria-hidden=true><polyline fill="none" stroke="'+c+'" stroke-linejoin="round" stroke-width="2" points="'+v.map((y,j)=>[1+88*j/(v.length-1),28-25*(y-min)/span].join(',')).join(' ')+'"/></svg>':''
+ return '<section class="metric card"><div class=row><span class=symbol style="background:'+c+'13;color:'+c+'">'+icon([3,2,'eye',7][i])+'</span>'+s+'</div><div class=num>'+values[i]+'</div><small>'+notes[i]+'</small>'+spark+'</section>'
+ }).join('')
+}
+function platforms(){
+ let offset=0
+ const seg=[],t=sum(rows)
+ const items=net.map((n,i)=>{
+ const b=rows.filter(r=>r[1]===n),amount=sum(b)
+ if(!amount)return ''
+ const pct=amount*100/t
+ seg.push(colors[i]+' '+offset+'% '+(offset+=pct)+'%')
+ return '<button onclick="choosePlatform('+i+')" title="'+fmt(amount)+' · '+b.length+' зар"><span class=dot style="background:'+colors[i]+'"></span>'+n+'<b>'+percent(pct)+'</b></button>'
+ })
+ $('pie').innerHTML=t?'<div class=ring style="background:conic-gradient('+seg.join(',')+')"><div><strong>'+rows.length+'</strong><small>зар</small></div></div><div class=legend>'+items.join('')+'</div>'+(platform.value?'<button class=plain onclick="choosePlatform(-1)">Бүх платформ</button>':''):'<small>Зар бүртгэгдээгүй</small>'
+}
+function choosePlatform(i){platform.value=net[i]||'';render()}
+let chartMode=0
+function displayTrend(mode){
+ chartMode=mode
+ $('trend').innerHTML='<div class=chartTitle><h2>Зарын динамик</h2><div class=toggle><button class="'+(!mode?'chosen':'')+'" onclick="displayTrend(0)">Зардал</button><button class="'+(mode?'chosen':'')+'" onclick="displayTrend(1)">Зарын тоо</button></div></div>'+series(rows)
+}
+function series(a){
+ const days=splitBy(a,2).sort((x,y)=>x[0].localeCompare(y[0]))
+ if(!days.length)return '<p>Шүүлтэд тохирох зар бүртгэгдээгүй.</p>'
+ const counts=current===0&&chartMode===1
+ const ys=days.map(d=>counts?d[1].length:sum(d[1]))
+ const peak=Math.max(...ys),scale=counts?1:peak>=1e6?1e6:peak>=1000?1000:1
+ const step=Math.ceil(peak/scale/4),max=step*4*scale
+ const x=i=>days.length===1?50:i*100/(days.length-1)
+ const y=i=>100-100*ys[i]/max
+ const path=days.map((_,i)=>(i?'L':'M')+x(i)*6+' '+y(i)*2).join(' ')
+ const grid=Array.from({length:5},(_,i)=>'<div class=rule style="top:'+i*25+'%"><span>'+number(step*(4-i))+(scale===1e6?' сая':scale===1000?' мян':'')+'</span></div>').join('')
+ const label=i=>days[i][0].slice(5).replace('-','.')+' · '+days[i][1].length+' зар · '+fmt(sum(days[i][1]))
+ const peakIndex=ys.indexOf(peak)
+ const marks=days.map(([day],i)=>'<button class="mark '+(i===peakIndex?'peak':'')+'" style="--y:'+y(i)+'%;left:'+x(i)+'%;width:'+94/days.length+'%" aria-label="'+label(i)+'" onfocus="readDay(this)" onpointerenter="readDay(this)" onclick="selectDay(\''+day+'\')"></button>').join('')
+ const positions=Array.from(new Set([0,.25,.5,.75,1].map(t=>Math.round((days.length-1)*t))))
+ const ticks=positions.map(i=>'<span class=tick style="left:'+x(i)+'%">'+days[i][0].slice(5).replace('-','.')+'</span>').join('')
+ return '<div class=plotInfo><span class=dot></span> <span data-readout>Оргил · '+label(peakIndex)+'</span></div><div class=plot>'+grid+'<svg viewBox="0 0 600 200" preserveAspectRatio="none" aria-hidden=true><defs><linearGradient id=fill'+current+' x1="0" y1="0" x2="0" y2="1"><stop stop-color="#4472f3" stop-opacity=".26"/><stop offset="1" stop-color="#4472f3" stop-opacity=".015"/></linearGradient></defs><path d="'+path+' L600 200 H0Z" fill="url(#fill'+current+')"/><path d="'+path+'" fill="none" stroke="#315fea" stroke-width="2.7" vector-effect="non-scaling-stroke" stroke-linejoin="round"/></svg>'+marks+ticks+'</div><div class=foot>Зар эхэлсэн өдрөөр · Бүртгэлгүй өдрийг алгасав.</div>'
+}
+function readDay(el){el.closest('.plot').previousElementSibling.querySelector('[data-readout]').textContent=el.getAttribute('aria-label')}
+function selectDay(day){
+ if(platform.value){
+ const a=rows.filter(r=>r[2]===day)
+ show('<h2>'+day+' · '+platform.value+'</h2><p>'+a.length+' зар · '+fmt(sum(a))+'</p>'+splitBy(a,0).map(([n,b])=>bar(n,fmt(sum(b)),100*sum(b)/sum(a))).join('')+'<button class=primary id=allDay>Бүх сувгийн тайлан</button>')
+ $('allDay').onclick=()=>{modal.close();openAllDay(day)}
+ return
+ }
+ openAllDay(day)
+}
+function openAllDay(day){go(10);$('dayInput').value=day;$('dayList').value=day;dayResult()}
 function insight(){
  const a=analyse(rows),t=a.total
- $('trend').innerHTML=card('Зардлын өөрчлөлт',series(rows))
+ $('trend').innerHTML='';if(current===0)displayTrend(chartMode)
  if(current!==7)return
  const cols=['Нэр дэвшигч','Зар','Зардал','Эзлэх хувь','Харагдалт','CPM','Оролцоо','Нэг үйлдлийн үнэ','Бүрэн мөр']
  const values=groups.map(([n,b])=>{const x=analyse(b);return [esc(n),b.length,fmt(x.total),percent(safeRatio(x.total,t,100)),number(x.views),money(x.cpm),percent(x.rate),money(x.cpe),x.complete+' / '+b.length]})
@@ -302,7 +536,7 @@ function manage(){
  if(!team){$('panel').innerHTML=card('Багийн самбар','<p>Тайлангийн хувилбар хадгалах, редакторын ажлыг хянах, нийтлэх болон иргэдийн мэдээллийг шалгах боломжтой.</p><button class=primary onclick="login()">Багийн орчинд нэвтрэх</button>');return}
  const owner=team.role==='owner',edit=team.role!=='viewer'
  const pub=team.published?'<a href="?space='+team.id+'" target="_blank" rel="noopener">Нийтийн тайлан v'+team.published+' ↗</a>':'Нийтлээгүй'
- const commands=edit?'<button onclick="entry()">＋ Бүртгэх</button><button onclick="upload()">JSON оруулах</button><button onclick="editBundle()">Багц засах</button><button class=primary onclick="commitDraft()">Хувилбар хадгалах</button>':''
+ const commands=edit?'<button onclick="entry()">＋ Бүртгэх</button><button onclick="upload()">Файл оруулах</button><button onclick="editBundle()">Багц засах</button><button class=primary onclick="commitDraft()">Хувилбар хадгалах</button>':''
  const history=team.versions.map(v=>[v.rev,esc(v.actor),v.created,'<button onclick="openRev('+v.rev+')">Нээх</button>',owner?'<button onclick="release('+v.rev+')">Нийтлэх</button>':''])
  $('panel').innerHTML=card('Тайлангийн удирдлага','<div class=row>'+pub+(owner&&team.published?'<button onclick="release(0)">Нийтлэл буцаах</button>':'')+'</div><p>Нээсэн v'+loadedRev+' · Сүүлийн v'+team.head+' · '+(dirty?'Хадгалаагүй засвартай':'Засваргүй')+'</p><div class=row>'+commands+'<button onclick="saveFile(bundle(),\'backup.json\')">Багц татах</button><button onclick="refreshTeam()">Шинэчлэх</button></div><p id=feedback role=status></p>')+card('Хувилбарууд',table(['Хувилбар','Зассан','UTC','Үзэх',''],history))+(edit?card('Иргэдийн мэдээлэл','<button onclick="queue()">Хүлээгдэж буй мэдээлэл</button><div id=inbox></div>'):'')+card('Үйлдлийн түүх',table(['Хэрэглэгч','Үйлдэл','UTC'],team.events.map(e=>[esc(e.actor),esc(e.action),e.created])))
 }
@@ -413,18 +647,58 @@ function dayResult(){
  $('dayBody').innerHTML=card(day+' · '+list.length+' зар','<div class=num>'+money(total)+'</div><p>Өмнөх өдөр ('+before+') · '+money(prior)+' &nbsp; Өөрчлөлт · '+percent(change)+'</p><small>Шалгасан мэдэгдэл · '+checks.length+'</small>')+(list.length?'<div class=grid>'+card('Нэр дэвшигч',chart(0))+card('Платформ',chart(1))+'</div>':'')+checks.map(c=>card(esc(c[1]),esc(c[2])+' · '+esc(c[3]))).join('')
  return {day,demo,total,prior,change,ads:list.length,candidates:detail(0),platforms:detail(1),checks}
 }
+function connectionCard(name,description,status,action){
+ return '<section class="card connection"><div class=chartTitle><h2>'+name+'</h2><span class=badge>'+status+'</span></div><p>'+description+'</p>'+action+'</section>'
+}
+function sources(){
+ return '<div class="grid sourceGrid">'+
+ connectionCard('Meta Ad Library','Facebook, Instagram сурталчилгааны сан. Захиалагч, платформ, эхэлсэн огноог тулгана.','Нээлттэй','<a href="https://www.facebook.com/ads/library/?active_status=all&ad_type=political_and_issue_ads&country=MN" target="_blank" rel="noreferrer">Монгол дахь зарыг үзэх ↗</a>')+
+ connectionCard('Google Ads','Зар сурталчилгааны ил тод байдлын сангаас захиалагчийг шалгана.','Нээлттэй','<a href="https://adstransparency.google.com/?region=MN" target="_blank" rel="noreferrer">Зарын сан нээх ↗</a>')+
+ connectionCard('Сонгуулийн ерөнхий хороо','Албан мэдээ, нэр дэвшигч, сонгуулийн хуваарийг нягтална.','Эх сурвалж','<a href="https://www.gec.gov.mn/" target="_blank" rel="noreferrer">СЕХ-ны сайт ↗</a>')+'</div>'
+}
 async function toolsPage(){
  const root=$('panel')
- if(!team){root.innerHTML=card('Өгөгдлийн холболт','<p>Нийтийн тайлан, шинжилгээ, татаж авах боломж бүгд үнэгүй. Багийн орчинд нэмэлт эх сурвалж холбож болно.</p><button onclick="login()">Нэвтрэх</button>');return}
- root.textContent='Төлөв шалгаж байна…'
+ if(!team){
+ root.innerHTML=sources()+card('Багийн холболт','<p>Нэвтэрсэн редактор Meta хайлт, YouTube ба TikTok бичлэгийн мэдээллийг ашиглан зарын бүртгэл бэлтгэнэ. CSV, JSON файлаар мэдээлэл оруулахад түлхүүр шаардахгүй.</p><div class=row><button class=primary onclick="login()">Нэвтрэх</button><button onclick="upload()">Файл оруулах</button></div>')
+ return}
+ root.textContent='Холболтын тохиргоо шалгаж байна…'
  try{
  const config=await api('tools')
  if(current!==11)return
- const owner=team.role==='owner'
+ const owner=team.role==='owner',edit=team.role!=='viewer'
  const aiAllowed=config.ai&&loadedRev&&!dirty&&data.length>0
- root.innerHTML=card('Meta Ad Library · Монгол','<p>2027 оны 1, 2 дугаар сард эхэлсэн улс төр, нийгмийн асуудлын зарыг хайна. Хайлтын үр дүнг нэр дэвшигчид автоматаар оноохгүй. Үндсэн зарын зардалд нэмэхгүй.</p>'+(team.role==='viewer'?'Редакторын эрх шаардлагатай.':config.meta?'<div class=row><input type=search id=metaQuery placeholder="Хуудас, нэр, түлхүүр үг" maxlength=100><button class=primary onclick="metaSearch()">Хайх</button></div><div id=metaResults></div>':'<p class=badge>Meta API түлхүүр тохируулаагүй</p><a href="https://www.facebook.com/ads/library/" target="_blank" rel="noreferrer">Зарын сан нээх ↗</a>'))+
- (owner&&config.ai?card('Нэмэлт AI тайлбар · v'+loadedRev,'<p>Энэ холболтыг серверийн админ тусад нь идэвхжүүлсэн. OpenAI руу зөвхөн платформын нэгтгэл илгээнэ. API зардлыг үйлчилгээний түлхүүр эзэмшигч хариуцна.</p>'+(aiAllowed?'<button id=askAI onclick="askSummary()">Тайлбар авах</button>':'<small>Зартай хувилбарыг эхлээд хадгална уу.</small>')+'<p id=aiText></p>'):'')
+ const metaUI=config.meta?'<div class=row><input type=search id=metaQuery placeholder="Хуудас эсвэл түлхүүр үг" maxlength=100><button class=primary onclick="metaSearch()">Хайх</button></div><div id=metaResults></div>':'<button onclick="upload()">CSV эсвэл JSON оруулах</button>'
+ root.innerHTML=(edit?connectionCard('Facebook · Instagram','2027 оны 1–2 сард эхэлсэн, Монголд хүрсэн улс төрийн зарыг хайна. Интервалтай дүнг автоматаар нэмэхгүй.',config.meta?'Түлхүүр тохируулсан':'Meta түлхүүргүй',metaUI)+
+ connectionCard('YouTube · TikTok','Нийтийн бичлэгийн бүрэн HTTPS холбоос оруулна уу. Хаягийг тухайн платформд илгээнэ. Нийт үзэлт нь төлбөртэй харагдалтын тооноос ялгаатай.',config.youtube?'YouTube түлхүүртэй':'Нийтийн oEmbed','<div class=row><input type=search id=videoUrl placeholder="Бичлэгийн холбоос"><button class=primary onclick="lookVideo()">Бичлэг шалгах</button></div><div id=videoOut aria-live=polite></div>'):'')+
+ (owner&&config.ai?card('Нэмэлт AI тайлбар · v'+loadedRev,'<p>Зөвхөн платформын нэгтгэл илгээнэ. API зардлыг үйлчилгээний түлхүүр эзэмшигч хариуцна.</p>'+(aiAllowed?'<button id=askAI onclick="askSummary()">Тайлбар авах</button>':'<small>Зартай хувилбарыг хадгална уу.</small>')+'<p id=aiText></p>'):'')+sources()
  }catch(e){if(current===11)root.textContent=e.message}
+}
+let adSources=[],videoSource=null
+async function lookVideo(){
+ const target=$('videoOut'),raw=$('videoUrl').value.trim()
+ target.textContent='Бичлэг шалгаж байна…'
+ try{
+ const result=await api('video',{url:raw})
+ if(!$('videoUrl')||$('videoUrl').value.trim()!==raw)return
+ videoSource=result
+ const s=result.statistics
+ target.innerHTML='<hr><h3>'+esc(result.title)+'</h3><p>'+esc(result.author)+' · '+link(result.url)+'</p>'+
+ (Object.keys(s).length?'<p>Нийт үзэлт '+number(s.viewCount)+' · Лайк '+number(s.likeCount)+' · Сэтгэгдэл '+number(s.commentCount)+'</p>':'')+
+ '<button onclick="prepareAd(videoSource)">Зарын маягтад холбоос оруулах</button>'
+ }catch(e){target.textContent=e.message}
+}
+function prepareAd(source){
+ if(!source||!team||team.role==='viewer')return
+ if(!people().length){entry();$('entryError').textContent='Эхлээд нэр дэвшигчээ бүртгээд холболтын цэс рүү буцна уу.';return}
+ entry('ads')
+ const form=$('entryForm').elements
+ form.namedItem('url').value=source.url
+ const channels=source.platforms||[source.platform]
+ form.namedItem('channel').value=channels.length===1?channels[0]:''
+ if(source.start)form.namedItem('date').value=source.start
+ if(source.payer&&source.payer!=='—')form.namedItem('payer').value=source.payer
+ form.namedItem('name').value=''
+ $('entryError').textContent='Нэр дэвшигч, суваг, дүнг баримтаар баталгаажуулж бөглөнө үү. Нэг зарыг давхар оруулахгүй.'
 }
 async function askSummary(){
  const out=$('aiText'),btn=$('askAI')
@@ -440,7 +714,8 @@ async function metaSearch(){
  const request=out.dataset.active=String(Date.now())
  try{const r=await api('meta?q='+encodeURIComponent(q))
  if(out.dataset.active!==request)return
- out.innerHTML='<p>'+r.ads.length+' илэрц · '+(r.partial?'Эхний 5 хуудасны үр дүн. ':'')+'Дүн нь эх валютаар. — нь мэдээлэл байхгүй гэсэн утгатай.</p>'+table(['Хуудас','Захиалагч','Эхэлсэн','Доод','Дээд','Валют','Зар'],r.ads.map(a=>[esc(a.page),esc(a.payer),esc(a.start),a.low??'—',a.high??'—',esc(a.currency),link(a.url)]))
+ adSources=r.ads
+ out.innerHTML='<p>'+r.ads.length+' илэрц · '+(r.partial?'Эхний 5 хуудасны үр дүн. ':'')+'Дүн нь эх валютаар. — нь мэдээлэл байхгүй гэсэн утгатай.</p>'+table(['Хуудас','Захиалагч','Эхэлсэн','Доод','Дээд','Валют','Платформ','Зар',''],r.ads.map((a,i)=>[esc(a.page),esc(a.payer),esc(a.start),a.low??'—',a.high??'—',esc(a.currency),esc(a.platforms.join(', ')||'—'),link(a.url),'<button onclick="prepareAd(adSources['+i+'])">Маягт</button>']))
  }catch(e){if(out.dataset.active===request)out.textContent=e.message}
 }
 async function start(){
@@ -451,7 +726,7 @@ async function start(){
  if(!/^[a-z0-9-]{1,48}$/.test(slug))throw Error()
  const result=await api('public/'+slug)
  publicSpace={...result,slug};loadData(result.data);document.querySelector('nav').hidden=false
- }catch{document.querySelector('main').innerHTML=card('Тайлан нээлттэй биш','Нийтэлсэн хувилбар олдсонгүй.');document.querySelector('nav').hidden=true}
+ }catch{document.querySelector('header').hidden=true;document.querySelector('main').innerHTML=card('Тайлан нээлттэй биш','Нийтэлсэн хувилбар олдсонгүй.');document.querySelector('nav').hidden=true}
  return
  }
  try{let saved=localStorage.getItem('irged.v2');if(saved){loadData(JSON.parse(saved));return}}catch{}
@@ -462,4 +737,4 @@ async function start(){
  }catch{}
 }
 start()
-</script></html>
+</script></body></html>

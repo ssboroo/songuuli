@@ -28,3 +28,9 @@ current=10;draw();$('dayInput').value='2027-01-01';assert.equal(dayResult().tota
 const check=['2027-02-01','test','Баримт дутуу','test','https://example.org/a','https://example.org/b'];loadData({ads:[],checks:[check]});current=9;draw();assert($('factsList').innerHTML.includes('test'))
 console.log('Dashboard checks passed')
 `)
+const runCSV=html.slice(html.indexOf('const csvColumns='),html.indexOf('function upload()'))
+const parseCSV=eval(runCSV+';parseAdsCSV')
+const header='candidate,platform,date,amount_mnt,url'
+assert.equal(parseCSV(header+'\r\n"Нэр, А",Facebook,2027-02-01,1234,https://example.org')[0][0],'Нэр, А')
+assert.throws(()=>parseCSV(header+'\nА,TikTok,2027-01-01,1e5,https://example.org'))
+assert.throws(()=>parseCSV(header+'\nА,TikTok,2027-01-01,10'))

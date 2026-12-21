@@ -30,12 +30,22 @@ class TestSite(unittest.TestCase):
                 for width in [1280,375]:
                     page.set_viewport_size({'width':width,'height':850})
                     for i in range(12):
+                        if width==375:
+                            page.click('#menu')
                         page.locator('#tabs button').nth(i).click()
                         self.assertFalse(errors,errors)
                         self.assertTrue(page.evaluate('document.documentElement.scrollWidth<=innerWidth'),i)
                         if i==4:
                             page.fill('#query','Эдийн засаг')
                             self.assertEqual(page.locator('#panel tbody tr').count(),25)
+                page.click('#menu')
+                page.locator('#tabs button').first.click()
+                page.click('#pie button:has-text("Facebook")')
+                self.assertEqual(page.input_value('#platform'),'Facebook')
+                page.click('#trend .mark.peak')
+                page.wait_for_selector('#allDay')
+                page.click('#allDay')
+                self.assertEqual(page.input_value('#dayInput')[:4],"2027")
                 page.click('#teamButton')
                 page.fill('#access',key)
                 page.click('dialog .primary')
@@ -51,6 +61,8 @@ class TestSite(unittest.TestCase):
                 page.click('button:text-is("Нийтлэх")')
                 page.wait_for_selector('text=Нийтийн тайлан v1')
                 page.goto(base+'/?space=test')
+                page.wait_for_selector('#ranking tr')
+                page.click('#menu')
                 page.locator('#tabs').get_by_text('Иргэдийн хяналт').click()
                 page.fill('[name=url]','https://example.org/evidence')
                 page.fill('[name=note]','Туршилтын тайлбар')
