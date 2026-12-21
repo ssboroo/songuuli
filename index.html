@@ -124,6 +124,13 @@ footer{margin-top:28px;border-top:1px solid var(--edge);padding-top:18px;color:v
 #panel .connection .chartTitle h2{margin:0}.connection .badge{background:#e8f5f2;color:#087763}
 .connection p{color:#536581}.connection a{font-weight:600}#metaResults,#videoOut{margin-top:14px}
 @media(max-width:1030px){body.open{overflow:hidden}}
+.channels{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(190px,100%),1fr));gap:10px;margin:16px 0}
+.channels>div{display:grid;gap:5px;border:1px solid var(--edge);background:#f6f9ff;border-radius:12px;padding:14px}
+#connectionForm,#connectionForm label{display:grid;gap:8px;min-width:0}
+#connectionForm{gap:15px}#connectionForm textarea{height:106px}
+#connectionForm label.aiSwitch{display:flex;align-items:center}
+#connectionState{font-size:13px;color:var(--dim)}
+#connectionResults:empty{display:none}#connectionResults .card{overflow-wrap:anywhere}
 </style>
 </head>
 <body>
@@ -508,14 +515,16 @@ function login(){
  show('<h2>Багийн орчинд нэвтрэх</h2><p>Байгууллагын админаас олгосон хувийн түлхүүрээ оруулна уу. Хуудсыг дахин ачаалахад холболт дуусна.</p><input type=password id=access autocomplete=off placeholder="Нэвтрэх түлхүүр"><p id=loginError></p><button class=primary onclick="connect()">Нэвтрэх</button>')
 }
 async function connect(){
+ const openTools=current===11
  try{
  const key=$('access').value.trim(),info=await api('me',null,key)
  const latest=info.head?await api('versions/'+info.head,null,key):null
  if(!modal.open||!$('access'))return
+ connectionDraft={query:'',videos:''};lastConnection=null;connectedSources=[]
  team=info;sessionKey=key;loadedRev=info.head;publicSpace='';dirty=false
  if(latest)loadData(latest.data)
  else{demo=false;data=[];poll=null;extra={people:[],finance:[],promises:[],checks:[]};period.value=platform.value='';render()}
- $('access').value='';modal.close();content.innerHTML='';current=8;draw()
+ $('access').value='';modal.close();content.innerHTML='';current=openTools?11:8;draw()
  }catch(e){$('loginError').textContent=e.message}
 }
 function teamBanner(){
@@ -656,36 +665,65 @@ function sources(){
  connectionCard('Google Ads','Зар сурталчилгааны ил тод байдлын сангаас захиалагчийг шалгана.','Нээлттэй','<a href="https://adstransparency.google.com/?region=MN" target="_blank" rel="noreferrer">Зарын сан нээх ↗</a>')+
  connectionCard('Сонгуулийн ерөнхий хороо','Албан мэдээ, нэр дэвшигч, сонгуулийн хуваарийг нягтална.','Эх сурвалж','<a href="https://www.gec.gov.mn/" target="_blank" rel="noreferrer">СЕХ-ны сайт ↗</a>')+'</div>'
 }
-async function toolsPage(){
+let connectedSources=[],connectionDraft={query:'',videos:''},lastConnection=null
+function toolsPage(){
  const root=$('panel')
  if(!team){
- root.innerHTML=sources()+card('Багийн холболт','<p>Нэвтэрсэн редактор Meta хайлт, YouTube ба TikTok бичлэгийн мэдээллийг ашиглан зарын бүртгэл бэлтгэнэ. CSV, JSON файлаар мэдээлэл оруулахад түлхүүр шаардахгүй.</p><div class=row><button class=primary onclick="login()">Нэвтрэх</button><button onclick="upload()">Файл оруулах</button></div>')
+ root.innerHTML=card('Нэгдсэн холболт','<p>Багийн түлхүүрээр нэг удаа нэвтэрч Facebook, Instagram, YouTube болон TikTok эх сурвалжаа хамтад нь шалгана. Нийтийн тайланг нэвтрэхгүйгээр үзэж болно.</p><div class=row><button class=primary onclick="login()">Нэвтрэх</button><button onclick="upload()">CSV / JSON оруулах</button></div>')+sources()
  return}
- root.textContent='Холболтын тохиргоо шалгаж байна…'
+ if(team.role==='viewer'){root.innerHTML=card('Нэгдсэн холболт','Хайлт ажиллуулахад редакторын эрх шаардлагатай.')+sources();return}
+ const cfg=team.connections||{}
+ const ai=team.role==='owner'&&cfg.ai&&loadedRev&&!dirty&&data.length
+ const channels=[['Facebook · Instagram',cfg.meta?'Meta түлхүүртэй':'Түлхүүр шаардлагатай'],['YouTube',cfg.youtube?'Data API':'Нийтийн oEmbed'],['TikTok','Нийтийн oEmbed']]
+ root.innerHTML=card('Нэгдсэн холболт','<div class=channels>'+channels.map(([s,v])=>'<div><b>'+s+'</b><small>'+v+'</small></div>').join('')+'</div>'+
+ '<form id=connectionForm><label>Facebook, Instagram зарын хайлт<input id=netQuery maxlength=100 minlength=2 placeholder="Нэр эсвэл түлхүүр үг"></label>'+
+ '<label>YouTube, TikTok бичлэгийн холбоосууд<textarea id=netVideos placeholder="Нэг мөрөнд нэг HTTPS холбоос · 10 хүртэл"></textarea></label>'+
+ '<div class=row><button type=button id=fromAds>Бүртгэлээс холбоос авах</button><button type=button id=resetConnection class=plain>Цэвэрлэх</button></div>'+
+ (ai?'<label class=aiSwitch><input type=checkbox id=withAI> v'+loadedRev+' тайлангийн AI тайлбар нэмэх</label><small>Платформын нийлбэр дүнг OpenAI руу илгээнэ. API түлхүүр эзэмшигчид төлбөр гарч болно.</small>':'')+
+ '<small>Хайлтын үгийг Meta руу, бичлэгийн хаягийг тухайн платформ руу илгээнэ. Үр дүнг автоматаар нийтлэхгүй.</small><div class=row><button class=primary id=checkAll>'+icon(11)+' Бүгдийг шалгах</button><span id=connectionState role=status></span></div></form>')+'<div id=connectionResults></div>'+sources()
+ const q=$('netQuery'),v=$('netVideos'),msg=$('connectionState'),out=$('connectionResults'),btn=$('checkAll')
+ q.value=connectionDraft.query;v.value=connectionDraft.videos
+ function remember(){connectionDraft={query:q.value,videos:v.value};lastConnection=null;out.innerHTML='';msg.textContent=''}
+ q.oninput=v.oninput=remember
+ if(lastConnection&&lastConnection.rev===loadedRev&&!dirty)displayResults(lastConnection.response,out,msg)
+ $('fromAds').onclick=()=>{
+ const urls=[...new Set(data.filter(a=>['YouTube','TikTok'].includes(a[1])).map(a=>a[4]).filter(Boolean))]
+ v.value=[...new Set([...v.value.split(/\s+/).filter(Boolean),...urls])].slice(0,10).join('\n')
+ remember();msg.textContent=urls.length>10?'Эхний 10 холбоосыг сонголоо.':urls.length?'Холбоосуудаа шалгаад илгээнэ үү.':'Тохирох бүртгэл олдсонгүй.'
+ }
+ $('resetConnection').onclick=()=>{q.value=v.value='';if($('withAI'))$('withAI').checked=false;remember()}
+ $('connectionForm').onsubmit=async e=>{
+ e.preventDefault()
+ const videos=v.value.split(/\s+/).filter(Boolean),query=q.value.trim()
+ const body={query,videos},rev=loadedRev
+ if($('withAI')?.checked)body.analysis_rev=rev
+ if(!videos.length&&!query&&!body.analysis_rev){msg.textContent='Хайлтын үг эсвэл бичлэгийн холбоос оруулна уу.';return}
+ if(videos.length>10){msg.textContent='Нэг хүсэлтэд 10 хүртэл холбоос оруулна уу.';return}
+ const controls=[...e.target.elements]
+ controls.forEach(el=>el.disabled=true)
+ msg.textContent='Сувгуудыг шалгаж байна…';out.innerHTML='';lastConnection=null
  try{
- const config=await api('tools')
- if(current!==11)return
- const owner=team.role==='owner',edit=team.role!=='viewer'
- const aiAllowed=config.ai&&loadedRev&&!dirty&&data.length>0
- const metaUI=config.meta?'<div class=row><input type=search id=metaQuery placeholder="Хуудас эсвэл түлхүүр үг" maxlength=100><button class=primary onclick="metaSearch()">Хайх</button></div><div id=metaResults></div>':'<button onclick="upload()">CSV эсвэл JSON оруулах</button>'
- root.innerHTML=(edit?connectionCard('Facebook · Instagram','2027 оны 1–2 сард эхэлсэн, Монголд хүрсэн улс төрийн зарыг хайна. Интервалтай дүнг автоматаар нэмэхгүй.',config.meta?'Түлхүүр тохируулсан':'Meta түлхүүргүй',metaUI)+
- connectionCard('YouTube · TikTok','Нийтийн бичлэгийн бүрэн HTTPS холбоос оруулна уу. Хаягийг тухайн платформд илгээнэ. Нийт үзэлт нь төлбөртэй харагдалтын тооноос ялгаатай.',config.youtube?'YouTube түлхүүртэй':'Нийтийн oEmbed','<div class=row><input type=search id=videoUrl placeholder="Бичлэгийн холбоос"><button class=primary onclick="lookVideo()">Бичлэг шалгах</button></div><div id=videoOut aria-live=polite></div>'):'')+
- (owner&&config.ai?card('Нэмэлт AI тайлбар · v'+loadedRev,'<p>Зөвхөн платформын нэгтгэл илгээнэ. API зардлыг үйлчилгээний түлхүүр эзэмшигч хариуцна.</p>'+(aiAllowed?'<button id=askAI onclick="askSummary()">Тайлбар авах</button>':'<small>Зартай хувилбарыг хадгална уу.</small>')+'<p id=aiText></p>'):'')+sources()
- }catch(e){if(current===11)root.textContent=e.message}
+ const response=await api('connect',body)
+ if(!out.isConnected)return
+ lastConnection={rev,response};displayResults(response,out,msg)
+ }catch(error){msg.textContent=error.message}
+ finally{controls.forEach(el=>el.disabled=false);if($('withAI'))$('withAI').checked=false}
+ }
 }
-let adSources=[],videoSource=null
-async function lookVideo(){
- const target=$('videoOut'),raw=$('videoUrl').value.trim()
- target.textContent='Бичлэг шалгаж байна…'
- try{
- const result=await api('video',{url:raw})
- if(!$('videoUrl')||$('videoUrl').value.trim()!==raw)return
- videoSource=result
- const s=result.statistics
- target.innerHTML='<hr><h3>'+esc(result.title)+'</h3><p>'+esc(result.author)+' · '+link(result.url)+'</p>'+
- (Object.keys(s).length?'<p>Нийт үзэлт '+number(s.viewCount)+' · Лайк '+number(s.likeCount)+' · Сэтгэгдэл '+number(s.commentCount)+'</p>':'')+
- '<button onclick="prepareAd(videoSource)">Зарын маягтад холбоос оруулах</button>'
- }catch(e){target.textContent=e.message}
+function displayResults(response,out,msg){
+ connectedSources=[]
+ msg.textContent=response.succeeded+' / '+response.results.length+' хүсэлт амжилттай. '+(response.duplicates?response.duplicates+' давхардлыг алгасав.':'')
+ const prepare=item=>'<button onclick="prepareAd(connectedSources['+(connectedSources.push(item)-1)+'])">Маягтад оруулах</button>'
+ const failures={401:'Нэвтрэх эрхээ шалгана уу.',403:'Эрх хүрэхгүй байна.',404:'Нийтийн бичлэг олдсонгүй.',422:'Хаяг эсвэл хувилбараа шалгана уу.',429:'Хүсэлтийн хязгаар хүрсэн.',502:'Үйлчилгээ хариу өгсөнгүй эсвэл эрхийг зөвшөөрсөнгүй.',503:'Серверийн түлхүүр эсвэл тохиргоо дутуу.',504:'Хариу хүлээх хугацаа дууслаа.'}
+ out.innerHTML=response.results.map(r=>{
+ const label=(r.source==='Meta'?'Facebook · Instagram':esc(r.source))+(r.index!=null?' · №'+(r.index+1):'')
+ if(r.status!=='ok')return card(label,'<p class=down>'+esc(failures[r.code]||'Шалгаж чадсангүй.')+'</p>')
+ const item=r.data
+ if(r.source==='AI')return card('AI тайлбар · v'+loadedRev,'<p>'+esc(item.text)+'</p><small>Эх тайлантай тулгаж шалгана уу.</small>')
+ if(r.source==='Meta')return card(label,'<p>'+item.ads.length+' илэрц · 2027 оны 1–2 сар · '+(item.partial?'Эхний таван хуудас · ':'')+'Зардлын хүрээг эх валютаар харуулав.</p>'+table(['Хуудас','Захиалагч','Эхэлсэн','Доод','Дээд','Валют','Суваг','Зар',''],item.ads.map(a=>[esc(a.page),esc(a.payer),esc(a.start),a.low??'—',a.high??'—',esc(a.currency),esc(a.platforms.join(', ')||'—'),link(a.url),prepare(a)])))
+ const s=item.statistics||{}
+ return card(label,'<h3>'+esc(item.title)+'</h3><p>'+esc(item.author)+' · '+link(item.url)+'</p>'+(Object.keys(s).length?'<p>Үзэлт '+number(s.viewCount)+' · Лайк '+number(s.likeCount)+' · Сэтгэгдэл '+number(s.commentCount)+'</p>':'')+'<p class=muted>Бичлэгийн нийт үзэлтийг төлбөртэй зарын харагдалтад нэмэхгүй.</p>'+prepare(item))
+ }).join('')
 }
 function prepareAd(source){
  if(!source||!team||team.role==='viewer')return
@@ -699,24 +737,6 @@ function prepareAd(source){
  if(source.payer&&source.payer!=='—')form.namedItem('payer').value=source.payer
  form.namedItem('name').value=''
  $('entryError').textContent='Нэр дэвшигч, суваг, дүнг баримтаар баталгаажуулж бөглөнө үү. Нэг зарыг давхар оруулахгүй.'
-}
-async function askSummary(){
- const out=$('aiText'),btn=$('askAI')
- btn.disabled=true;out.textContent='Тооцоолж байна…'
- try{const result=await api('analysis/'+loadedRev,{})
- out.textContent='AI тайлбар · Эх дүнтэй тулгаж шалгана уу. '+result.text}
- catch(e){out.textContent=e.message}finally{btn.disabled=false}
-}
-async function metaSearch(){
- const q=$('metaQuery').value.trim(),out=$('metaResults')
- if(q.length<2){out.textContent='Хоёроос доошгүй тэмдэгт оруулна уу.';return}
- out.textContent='Хайж байна…'
- const request=out.dataset.active=String(Date.now())
- try{const r=await api('meta?q='+encodeURIComponent(q))
- if(out.dataset.active!==request)return
- adSources=r.ads
- out.innerHTML='<p>'+r.ads.length+' илэрц · '+(r.partial?'Эхний 5 хуудасны үр дүн. ':'')+'Дүн нь эх валютаар. — нь мэдээлэл байхгүй гэсэн утгатай.</p>'+table(['Хуудас','Захиалагч','Эхэлсэн','Доод','Дээд','Валют','Платформ','Зар',''],r.ads.map((a,i)=>[esc(a.page),esc(a.payer),esc(a.start),a.low??'—',a.high??'—',esc(a.currency),esc(a.platforms.join(', ')||'—'),link(a.url),'<button onclick="prepareAd(adSources['+i+'])">Маягт</button>']))
- }catch(e){if(out.dataset.active===request)out.textContent=e.message}
 }
 async function start(){
  const slug=new URLSearchParams(location.search).get('space')

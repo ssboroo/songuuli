@@ -165,3 +165,46 @@ class Workspaces(unittest.TestCase):
             result=self.call("video",self.editor,{"url":"https://www.youtube.com/shorts/M3r2XDceM6A"})
             self.assertEqual(result["statistics"],{"viewCount":10,"likeCount":0})
             self.assertNotIn("test",str(result))
+
+    def test_unified_request(self):
+        from unittest.mock import patch
+        import os
+        self.save(self.owner)
+        batch={"query":"example","analysis_rev":1,"videos":[
+            "https://youtu.be/M3r2XDceM6A","https://www.youtube.com/watch?v=M3r2XDceM6A",
+            "https://www.tiktok.com/@sample/video/1000000","https://example.org/bad"]}
+        self.call("connect",None,batch,401)
+        self.call("connect",self.viewer,batch,403)
+        self.call("connect",self.editor,batch,403)
+        with patch.dict(os.environ,ENABLE_PAID_AI="1",META_ACCESS_TOKEN="internal"), \
+            patch("services.analysis",return_value={"text":"summary"}) as ai, \
+            patch("services.meta_ads",return_value={"ads":[],"partial":False}) as meta, \
+            patch("services.video_metadata",side_effect=[{"title":"sample"},{"title":"second"}]) as video:
+            r=self.call("connect",self.owner,batch)
+            self.assertEqual(r["duplicates"],1)
+            self.assertEqual(r["succeeded"],4)
+            self.assertEqual(video.call_count,2)
+            self.assertEqual({x["source"] for x in r["results"]},{"Meta","YouTube","TikTok","AI","URL"})
+            self.assertNotIn("internal",str(r))
+            ai.assert_called_once()
+            meta.assert_called_once_with("example")
+
+    def test_connection_isolation(self):
+        import os
+        from unittest.mock import patch
+        batch={"query":"example","videos":["https://youtu.be/M3r2XDceM6A"]}
+        self.call("connect",self.owner,{},422)
+        self.call("connect",self.editor,{"videos":batch["videos"]*11},422)
+        with patch.dict(os.environ,META_ACCESS_TOKEN=""),patch("services.video_metadata",return_value={"title":"sample"}):
+            r=self.call("connect",self.editor,batch)
+            self.assertEqual(r["succeeded"],1)
+            self.assertEqual(r["results"][0]["code"],503)
+            self.assertEqual(r["results"][1]["data"]["title"],"sample")
+        with patch.dict(os.environ,META_ACCESS_TOKEN="test"),patch("services.meta_ads",return_value={"ads":[]}),patch("services.video_metadata",side_effect=RuntimeError("secret")):
+            for _ in range(6):
+                r=self.call("connect",self.editor,batch)
+                self.assertEqual(r["succeeded"],1)
+                self.assertNotIn("secret",str(r))
+            r=self.call("connect",self.editor,batch)
+            self.assertIn(429,[item.get("code") for item in r["results"]])
+            self.assertEqual(self.call("connect",self.other,batch)["succeeded"],1)

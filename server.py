@@ -1,5 +1,6 @@
 """Election workspaces. Run locally with python server.py."""
 import argparse
+import asyncio
 import services
 from contextlib import contextmanager
 from datetime import date
@@ -198,7 +199,7 @@ def profile(request:Request):
         s=db.execute("SELECT * FROM spaces WHERE id=?",(space,)).fetchone()
         versions=db.execute("SELECT rev,actor,created FROM versions WHERE space=? ORDER BY rev DESC LIMIT 50",(space,))
         events=db.execute("SELECT actor,action,created FROM events WHERE space=? ORDER BY rowid DESC LIMIT 30",(space,))
-        return dict(**dict(u),**dict(s),versions=list(map(dict,versions)),events=list(map(dict,events)))
+        return dict(**dict(u),**dict(s),connections=capabilities(),versions=list(map(dict,versions)),events=list(map(dict,events)))
 
 @app.get("/api/versions/{rev}")
 def get_version(rev:int,request:Request):
@@ -270,12 +271,97 @@ def recent(space:str):
                           ORDER BY day DESC LIMIT 60""",(space,s["published"]))
         return dict(rev=s["published"],days=[json.loads(r[0]) for r in reports])
 
+def capabilities():
+    return dict(meta=bool(os.getenv("META_ACCESS_TOKEN")),
+                youtube=bool(os.getenv("YOUTUBE_API_KEY")),
+                ai=bool(os.getenv("OPENAI_API_KEY")) and os.getenv("ENABLE_PAID_AI")=="1")
+
+def reserve_lookups(user, videos=0, meta=False):
+    with database() as db:
+        db.execute("BEGIN IMMEDIATE")
+        for action, quantity, cap in (("video lookup",videos,20),("meta lookup",int(meta),6)):
+            if not quantity:
+                continue
+            recent=db.execute("""SELECT COUNT(*) FROM events WHERE space=? AND action=?
+                      AND created>=datetime('now','-1 minute')""",(user["space"],action)).fetchone()[0]
+            require(recent+quantity<=cap,429)
+            for _ in range(quantity):
+                event(db,user,action)
+
+async def isolated_call(source, fn, *args):
+    from starlette.concurrency import run_in_threadpool
+    try:
+        value=await asyncio.wait_for(run_in_threadpool(fn,*args),timeout=65 if source=="Meta" else 40)
+        return dict(source=source,status="ok",data=value)
+    except HTTPException as exc:
+        code=exc.status_code
+    except TimeoutError:
+        code=504
+    except Exception:
+        # Never include provider exception messages, credentials or URLs in errors.
+        code=502
+    return dict(source=source,status="error",code=code)
+
+@app.post("/api/connect")
+async def connect(request:Request):
+    """One authenticated request for all external adapters, with independent results."""
+    with database() as db:
+        user=member(db,request,ROLES[:2])
+    body=await payload(request,32768)
+    require(set(body)<= {"query","videos","analysis_rev"})
+    query=body.get("query","")
+    links=body.get("videos",[])
+    rev=body.get("analysis_rev")
+    require(isinstance(query,str) and (not query or (text(query) and 2<=len(query)<=100)))
+    require(isinstance(links,list) and len(links)<=10 and all(text(v) for v in links))
+    require(query or links or rev is not None)
+    if rev is not None:
+        require(user["role"]=="owner",403)
+        require(count(rev) and rev>0)
+    videos={}
+    errors=[]
+    for i,link in enumerate(links):
+        try:
+            require(url(link))
+            provider,canonical,video_id=services.video_reference(link)
+            videos.setdefault((provider,video_id),(canonical,i))
+        except (ValueError,HTTPException):
+            errors.append(dict(source="URL",index=i,status="error",code=422))
+    def reserve(**kwargs):
+        try:
+            reserve_lookups(user,**kwargs)
+            return True
+        except HTTPException as exc:
+            if exc.status_code!=429:
+                raise
+            return False
+    jobs=[]
+    if query:
+        if not capabilities()["meta"] or reserve(meta=True):
+            jobs.append(isolated_call("Meta",services.meta_ads,query))
+        else:
+            errors.append(dict(source="Meta",status="error",code=429))
+    if rev is not None:
+        jobs.append(isolated_call("AI",summarize,rev,request))
+    async def lookup(provider,canonical,index):
+        result=await isolated_call(provider,services.video_metadata,canonical)
+        result["index"]=index
+        return result
+    available=not videos or reserve(videos=len(videos))
+    for (provider,_),(canonical,index) in videos.items():
+        if available:
+            jobs.append(lookup(provider,canonical,index))
+        else:
+            errors.append(dict(source=provider,index=index,status="error",code=429))
+    results=list(await asyncio.gather(*jobs))+errors
+    return dict(results=results,duplicates=len(links)-len(errors)-len(videos),
+                succeeded=sum(r["status"]=="ok" for r in results))
+
 @app.get("/api/tools")
 def tools_status(request:Request):
     with database() as db:
         member(db,request)
-        return dict(meta=bool(os.getenv("META_ACCESS_TOKEN")),youtube=bool(os.getenv("YOUTUBE_API_KEY")),
-                    ai=bool(os.getenv("OPENAI_API_KEY")) and os.getenv("ENABLE_PAID_AI")=="1")
+        return capabilities()
 
 @app.post("/api/video")
 async def video(request:Request):
@@ -285,19 +371,15 @@ async def video(request:Request):
     body=await payload(request,4096)
     require(url(body.get("url")))
     services.video_reference(body["url"])
-    with database() as db:
-        db.execute("BEGIN IMMEDIATE")
-        recent=db.execute("""SELECT COUNT(*) FROM events WHERE space=? AND action='video lookup'
-                  AND created>=datetime('now','-1 minute')""",(u["space"],)).fetchone()[0]
-        require(recent<20,429)
-        event(db,u,"video lookup")
+    reserve_lookups(u,videos=1)
     return await run_in_threadpool(services.video_metadata,body["url"])
 
 @app.get("/api/meta")
 def search_ads(request:Request,q:str):
     with database() as db:
-        member(db,request,ROLES[:2])
+        u=member(db,request,ROLES[:2])
     require(text(q) and 2<=len(q)<=100)
+    reserve_lookups(u,meta=True)
     return services.meta_ads(q)
 
 @app.post("/api/analysis/{rev}")
