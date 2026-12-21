@@ -121,11 +121,27 @@ def validate(b):
         names.add(p["name"])
     seen=set()
     for a in b["ads"]:
-        require(isinstance(a,list) and len(a) in (5,12) and text(a[0]))
+        require(isinstance(a,list) and len(a) in (5,12,13) and text(a[0]))
         require(a[1] in ("Facebook","Instagram","YouTube","TikTok") and day(a[2])
                 and a[2].startswith(("2027-01","2027-02")))
         require(count(a[3]) and a[3]>0 and url(a[4]) and a[4] not in seen)
-        if len(a)==12:
+        if len(a)==13:
+            meta=a[12]
+            require(isinstance(meta,dict) and set(meta)=={"kind","days","proof"})
+            require(meta["kind"] in ("Ангилаагүй","Албан ёсны","Дэмжигч"))
+            require(meta["proof"]=="" or (url(meta["proof"]) and meta["proof"]!=a[4]))
+            entries=meta["days"]
+            require(isinstance(entries,list) and len(entries)<=59)
+            dates=set()
+            total=0
+            for entry in entries:
+                require(isinstance(entry,list) and len(entry)==2)
+                d,v=entry
+                require(day(d) and a[2]<=d<="2027-02-28" and d not in dates and count(v))
+                dates.add(d)
+                total+=v
+            require(not entries or total==a[3])
+        if len(a)>=12:
             require(all(text(a[i]) for i in (5,6,11)) and all(x is None or count(x) for x in a[7:11]))
         names.add(a[0])
         seen.add(a[4])

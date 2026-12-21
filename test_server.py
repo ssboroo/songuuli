@@ -254,3 +254,18 @@ class ApifyTests(unittest.TestCase):
             post.return_value.json.return_value={"error":"fake"}
             with self.assertRaises(services.HTTPException):
                 services.meta_ads("Test")
+
+class SpendTests(unittest.TestCase):
+    def test_daily_breakdown(self):
+        b=sample()
+        m=dict(kind="Дэмжигч",proof="https://example.org/proof",
+               days=[["2027-02-01",400],["2027-02-02",2000]])
+        b["ads"][0].extend(["Тодорхойгүй","Topic",100,None,None,None,"MN",m])
+        server.validate(b)
+        for change in (dict(proof=b["ads"][0][4]),dict(proof="http://example.org"),
+                       dict(kind="other"),dict(days=[["2027-02-01",200]]),
+                       dict(days=[["2027-01-31",2400]]),
+                       dict(days=[["2027-02-01",400],["2027-02-01",2000]])):
+            b["ads"][0][12]={**m,**change}
+            with self.assertRaises(server.HTTPException):
+                server.validate(b)

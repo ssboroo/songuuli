@@ -27,7 +27,7 @@ def daily(data, day):
                 previous=prior if previous else None,
                 change=round(100*(amount-prior)/prior, 1) if prior and rows else None,
                 candidates=by_name.most_common(), networks=by_network.most_common(),
-                known=sum(len(a)==12 and bool(a[7]) for a in rows),
+                known=sum(len(a)>=12 and bool(a[7]) for a in rows),
                 checks=sum(c[0]==str(day) for c in data.get("checks",[])))
 
 def create_reports(db, day):
@@ -134,7 +134,7 @@ def analysis(data):
         metrics=summary["platforms"].setdefault(a[1],{"ads":0,"MNT":0,"with_impressions":0})
         metrics["ads"]+=1
         metrics["MNT"]+=a[3]
-        metrics["with_impressions"]+=int(len(a)==12 and bool(a[7]))
+        metrics["with_impressions"]+=int(len(a)>=12 and bool(a[7]))
     if not summary["count"]:
         raise HTTPException(422)
     body=dict(model=os.getenv("OPENAI_MODEL","gpt-4.1-mini"),store=False,max_output_tokens=650,

@@ -43,7 +43,10 @@ class TestSite(unittest.TestCase):
                         self.assertTrue(page.evaluate('document.documentElement.scrollWidth<=innerWidth'),i)
                         if i==4:
                             page.fill('#query','Эдийн засаг')
-                            self.assertEqual(page.locator('#panel tbody tr').count(),25)
+                            self.assertEqual(page.locator('#archiveList > section:last-child table tbody tr').count(),25)
+                            self.assertEqual(page.locator("#costRows tbody tr").count(),4)
+                            page.select_option("#payFilter","pending")
+                            page.select_option("#payFilter","")
                 page.click('#menu')
                 page.locator('#tabs button').first.click()
                 page.click('#pie button:has-text("Facebook")')
