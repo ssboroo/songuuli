@@ -63,7 +63,40 @@ def normalize(raw):
                 currency=currency if re.fullmatch("[A-Z]{3}",currency) else "—",
                 low=amount(price.get("lower_bound")),high=amount(price.get("upper_bound")))
 
+def apify_ads(query,token):
+    payload=dict(search_queries=[query],countries=["MN"],active_status="all",
+                 ad_type="political_and_issue_ads",include_ad_details=True,
+                 date_from="2027-01-01",date_to="2027-02-28",max_ads_per_source=100)
+    try:
+        response=httpx.post(
+            "https://api.apify.com/v2/acts/codepoetry~facebook-ad-library-scraper/run-sync-get-dataset-items",
+            headers={"Authorization":"Bearer "+token},
+            params={"timeout":45,"maxTotalChargeUsd":"0.06"},json=payload,timeout=55)
+        response.raise_for_status()
+        rows=response.json()
+        if not isinstance(rows,list):
+            raise ValueError()
+        found={}
+        skipped=0
+        for row in rows:
+            spend=row.get("spend") or {}
+            item=normalize(dict(id=row.get("ad_archive_id"),page_name=row.get("page_name"),
+                bylines=row.get("byline"),ad_delivery_start_time=row.get("start_date"),
+                publisher_platforms=row.get("publisher_platforms"),
+                currency=spend.get("currency") or row.get("currency"),
+                spend=dict(lower_bound=spend.get("lower_bound",spend.get("lower")),
+                           upper_bound=spend.get("upper_bound",spend.get("upper")))))
+            if not item or not re.fullmatch(r"2027-0[12]-[0-9]{2}",item["start"]):
+                skipped+=1
+                continue
+            found[item["id"]]=item
+        return dict(provider="Apify",ads=list(found.values()),partial=len(rows)>=100 or bool(skipped))
+    except (httpx.HTTPError,ValueError,TypeError,AttributeError,KeyError):
+        raise HTTPException(502) from None
+
 def meta_ads(query):
+    if os.getenv("APIFY_TOKEN"):
+        return apify_ads(query,os.environ["APIFY_TOKEN"])
     token=os.getenv("META_ACCESS_TOKEN")
     version=os.getenv("META_GRAPH_VERSION","v27.0")
     if not token or not re.fullmatch(r"v[0-9]+\.[0-9]+",version):

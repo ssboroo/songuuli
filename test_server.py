@@ -234,3 +234,23 @@ class Workspaces(unittest.TestCase):
         self.call("admin/revoke",self.owner,body)
         self.call("me",self.editor,code=401)
         self.call("me",self.owner)
+
+class ApifyTests(unittest.TestCase):
+    def test_mn(self):
+        import os, services
+        from unittest.mock import patch
+        row=dict(ad_archive_id="234",start_date="2027-01-05",byline="Test",
+                 publisher_platforms=["facebook"],spend=dict(lower_bound=0,upper_bound=99,currency="USD"))
+        with patch.dict(os.environ,APIFY_TOKEN="fake"),patch("services.httpx.post") as post:
+            self.assertTrue(server.capabilities()["meta"])
+            post.return_value.json.return_value=[row,row,dict(row,start_date="2024-01-05")]
+            result=services.meta_ads("Test")
+            self.assertEqual(post.call_args.kwargs["json"]["countries"],["MN"])
+            self.assertEqual(len(result["ads"]),1)
+            self.assertEqual(result["ads"][0]["low"],0)
+            self.assertNotIn("fake",str(result))
+            post.return_value.json.return_value=[]
+            self.assertEqual(services.meta_ads("Test")["ads"],[])
+            post.return_value.json.return_value={"error":"fake"}
+            with self.assertRaises(services.HTTPException):
+                services.meta_ads("Test")

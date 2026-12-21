@@ -573,7 +573,7 @@ async function updateAdmin(){
  team.connections=status.connections
  $('pendingCount').textContent=status.reports.pending||0
  const cfg=status.connections
- const entries=[['Facebook · Instagram',cfg.meta?'Серверийн түлхүүртэй':'Meta түлхүүр дутуу'],['YouTube',cfg.youtube?'Data API тохируулсан':'Нийтийн oEmbed'],['TikTok','Нийтийн oEmbed'],['AI тайлбар',cfg.ai?'Идэвхтэй':'Унтраалттай']]
+ const entries=[['Facebook · Instagram',cfg.apify?'Apify · тохируулсан':cfg.meta?'Серверийн түлхүүртэй':'Meta түлхүүр дутуу'],['YouTube',cfg.youtube?'Data API тохируулсан':'Нийтийн oEmbed'],['TikTok','Нийтийн oEmbed'],['AI тайлбар',cfg.ai?'Идэвхтэй':'Унтраалттай']]
  box.innerHTML=entries.map(([name,n])=>'<div><b>'+name+'</b><small>'+n+'</small></div>').join('')
  msg.textContent='Энэ нь тохиргооны төлөв. Хайлт хийхэд үйлчилгээний бодит хариу харагдана.'
  if($('staff')){
@@ -723,13 +723,13 @@ function toolsPage(){
  if(team.role==='viewer'){root.innerHTML=card('Нэгдсэн холболт','Хайлт ажиллуулахад редакторын эрх шаардлагатай.')+sources();return}
  const cfg=team.connections||{}
  const ai=team.role==='owner'&&cfg.ai&&loadedRev&&!dirty&&data.length
- const channels=[['Facebook · Instagram',cfg.meta?'Meta түлхүүртэй':'Түлхүүр шаардлагатай'],['YouTube',cfg.youtube?'Data API':'Нийтийн oEmbed'],['TikTok','Нийтийн oEmbed']]
+ const channels=[['Facebook · Instagram',cfg.apify?'Apify · тохируулсан':cfg.meta?'Meta түлхүүртэй':'Түлхүүр шаардлагатай'],['YouTube',cfg.youtube?'Data API':'Нийтийн oEmbed'],['TikTok','Нийтийн oEmbed']]
  root.innerHTML=card('Нэгдсэн холболт','<div class=channels>'+channels.map(([s,v])=>'<div><b>'+s+'</b><small>'+v+'</small></div>').join('')+'</div>'+
  '<form id=connectionForm><label>Facebook, Instagram зарын хайлт<input id=netQuery maxlength=100 minlength=2 placeholder="Нэр эсвэл түлхүүр үг"></label>'+
  '<label>YouTube, TikTok бичлэгийн холбоосууд<textarea id=netVideos placeholder="Нэг мөрөнд нэг HTTPS холбоос · 10 хүртэл"></textarea></label>'+
  '<div class=row><button type=button id=fromAds>Бүртгэлээс холбоос авах</button><button type=button id=resetConnection class=plain>Цэвэрлэх</button></div>'+
  (ai?'<label class=aiSwitch><input type=checkbox id=withAI> v'+loadedRev+' тайлангийн AI тайлбар нэмэх</label><small>Платформын нийлбэр дүнг OpenAI руу илгээнэ. API түлхүүр эзэмшигчид төлбөр гарч болно.</small>':'')+
- '<small>Хайлтын үгийг Meta руу, бичлэгийн хаягийг тухайн платформ руу илгээнэ. Үр дүнг автоматаар нийтлэхгүй.</small><div class=row><button class=primary id=checkAll>'+icon(11)+' Бүгдийг шалгах</button><span id=connectionState role=status></span></div></form>')+'<div id=connectionResults></div>'+sources()
+ '<small>Хайлтын үгийг '+(cfg.apify?'Apify руу (хайлт тутамд $0.06 хүртэл төлбөр гарч болно)':'Meta руу')+', бичлэгийн хаягийг тухайн платформ руу илгээнэ. Үр дүнг автоматаар нийтлэхгүй.</small><div class=row><button class=primary id=checkAll>'+icon(11)+' Бүгдийг шалгах</button><span id=connectionState role=status></span></div></form>')+'<div id=connectionResults></div>'+sources()
  const q=$('netQuery'),v=$('netVideos'),msg=$('connectionState'),out=$('connectionResults'),btn=$('checkAll')
  q.value=connectionDraft.query;v.value=connectionDraft.videos
  function remember(){connectionDraft={query:q.value,videos:v.value};lastConnection=null;out.innerHTML='';msg.textContent=''}
@@ -769,7 +769,7 @@ function displayResults(response,out,msg){
  if(r.status!=='ok')return card(label,'<p class=down>'+esc(failures[r.code]||'Шалгаж чадсангүй.')+'</p>')
  const item=r.data
  if(r.source==='AI')return card('AI тайлбар · v'+loadedRev,'<p>'+esc(item.text)+'</p><small>Эх тайлантай тулгаж шалгана уу.</small>')
- if(r.source==='Meta')return card(label,'<p>'+item.ads.length+' илэрц · 2027 оны 1–2 сар · '+(item.partial?'Эхний таван хуудас · ':'')+'Зардлын хүрээг эх валютаар харуулав.</p>'+table(['Хуудас','Захиалагч','Эхэлсэн','Доод','Дээд','Валют','Суваг','Зар',''],item.ads.map(a=>[esc(a.page),esc(a.payer),esc(a.start),a.low??'—',a.high??'—',esc(a.currency),esc(a.platforms.join(', ')||'—'),link(a.url),prepare(a)])))
+ if(r.source==='Meta')return card(label,'<p>'+(item.provider==='Apify'?'Apify · ':'')+item.ads.length+' илэрц · 2027 оны 1–2 сар · '+(item.partial?'Дутуу байж болзошгүй · ':'')+(item.ads.length?'Зардлын хүрээг эх валютаар харуулав.':'Энэ хугацаанд тохирох зар олдсонгүй. Үүнээс зардал тэг гэж дүгнэх боломжгүй.')+'</p>'+table(['Хуудас','Захиалагч','Эхэлсэн','Доод','Дээд','Валют','Суваг','Зар',''],item.ads.map(a=>[esc(a.page),esc(a.payer),esc(a.start),a.low??'—',a.high??'—',esc(a.currency),esc(a.platforms.join(', ')||'—'),link(a.url),prepare(a)])))
  const s=item.statistics||{}
  return card(label,'<h3>'+esc(item.title)+'</h3><p>'+esc(item.author)+' · '+link(item.url)+'</p>'+(Object.keys(s).length?'<p>Үзэлт '+number(s.viewCount)+' · Лайк '+number(s.likeCount)+' · Сэтгэгдэл '+number(s.commentCount)+'</p>':'')+'<p class=muted>Бичлэгийн нийт үзэлтийг төлбөртэй зарын харагдалтад нэмэхгүй.</p>'+prepare(item))
  }).join('')

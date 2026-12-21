@@ -307,7 +307,8 @@ def recent(space:str):
         return dict(rev=s["published"],days=[json.loads(r[0]) for r in reports])
 
 def capabilities():
-    return dict(meta=bool(os.getenv("META_ACCESS_TOKEN")),
+    return dict(meta=bool(os.getenv("META_ACCESS_TOKEN") or os.getenv("APIFY_TOKEN")),
+                apify=bool(os.getenv("APIFY_TOKEN")),
                 youtube=bool(os.getenv("YOUTUBE_API_KEY")),
                 ai=bool(os.getenv("OPENAI_API_KEY")) and os.getenv("ENABLE_PAID_AI")=="1")
 
