@@ -1,0 +1,19 @@
+name: Election dashboard tests
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  dashboard:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r requirements-dev.txt
+      - run: node test.js
+      - run: python -m unittest test_server
+      - run: python -m playwright install --with-deps chromium --only-shell
+      - run: python -m unittest test_app
+      - run: docker compose config --quiet
