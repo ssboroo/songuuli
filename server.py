@@ -175,6 +175,7 @@ for error in (ValueError,KeyError,TypeError,RecursionError,IndexError):
     app.add_exception_handler(error,invalid)
 
 @app.get("/")
+@app.get("/admin")
 @app.get("/index.html")
 def index():
     return FileResponse(ROOT/"index.html")
@@ -183,6 +184,40 @@ def snapshot(db,space,rev):
     row=db.execute("SELECT body,created FROM versions WHERE space=? AND rev=?",(space,rev)).fetchone()
     require(row,404)
     return dict(rev=rev,data=json.loads(row["body"]),created=row["created"])
+
+@app.get("/api/directory")
+def directory():
+    with database() as db:
+        rows=db.execute("""SELECT s.id,s.title,s.published AS rev,v.created
+            FROM spaces s JOIN versions v ON v.space=s.id AND v.rev=s.published
+            WHERE s.published IS NOT NULL ORDER BY s.title,s.id""")
+        return {"reports":[dict(row) for row in rows]}
+
+@app.get("/api/admin/status")
+def admin_status(request:Request):
+    with database() as db:
+        u=member(db,request,ROLES[:2])
+        space=u["space"]
+        counts={r["state"]:r["n"] for r in db.execute(
+            "SELECT state,count(*) AS n FROM tips WHERE space=? GROUP BY state",(space,))}
+        members=[]
+        if u["role"]=="owner":
+            members=[dict(r) for r in db.execute(
+                "SELECT label,role FROM members WHERE space=? ORDER BY label",(space,))]
+        return {"reports":counts,"members":members,"connections":capabilities()}
+
+@app.post("/api/admin/revoke")
+async def revoke_member(request:Request):
+    b=await payload(request,4096)
+    require(text(b.get("label")))
+    with database() as db:
+        u=member(db,request,("owner",))
+        require(b["label"]!=u["label"],409)
+        changed=db.execute("""DELETE FROM members WHERE space=? AND label=? AND role!='owner'""",
+                           (u["space"],b["label"])).rowcount
+        require(changed,404)
+        event(db,u,"revoke "+b["label"])
+        return {"revoked":True}
 
 @app.get("/api/public/{space}")
 def published(space:str):

@@ -208,3 +208,29 @@ class Workspaces(unittest.TestCase):
             r=self.call("connect",self.editor,batch)
             self.assertIn(429,[item.get("code") for item in r["results"]])
             self.assertEqual(self.call("connect",self.other,batch)["succeeded"],1)
+
+    def test_public_directory_and_admin(self):
+        self.assertEqual(self.client.get('/admin').status_code,200)
+        self.save(self.owner)
+        self.assertEqual(self.call("directory")["reports"],[])
+        self.call("publish/1",self.owner,{})
+        self.save(self.owner,1)
+        rows=self.call("directory")["reports"]
+        self.assertEqual([(r["id"],r["rev"]) for r in rows],[("uno",1)])
+        self.assertEqual(set(rows[0]),{"id","title","rev","created"})
+        self.call("admin/status",code=401)
+        self.call("admin/status",self.viewer,code=403)
+        self.assertEqual(self.call("admin/status",self.editor)["members"],[])
+        self.assertEqual(len(self.call("admin/status",self.owner)["members"]),3)
+        self.call("publish/0",self.owner,{})
+        self.assertEqual(self.call("directory")["reports"],[])
+
+    def test_membership_management(self):
+        body={"label":"Editor"}
+        self.call("admin/revoke",self.editor,body,403)
+        self.call("admin/revoke",self.other,body,404)
+        self.call("admin/revoke",self.owner,{"label":"Admin"},409)
+        self.call("me",self.editor)
+        self.call("admin/revoke",self.owner,body)
+        self.call("me",self.editor,code=401)
+        self.call("me",self.owner)

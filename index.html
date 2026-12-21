@@ -131,9 +131,21 @@ footer{margin-top:28px;border-top:1px solid var(--edge);padding-top:18px;color:v
 #connectionForm label.aiSwitch{display:flex;align-items:center}
 #connectionState{font-size:13px;color:var(--dim)}
 #connectionResults:empty{display:none}#connectionResults .card{overflow-wrap:anywhere}
+
+body.locked>:not(#gate):not(script){display:none!important}
+#gate{min-height:100vh;display:grid;place-items:center;padding:18px;background:radial-gradient(ellipse at top,#e0e9ff,transparent 65%),#f4f7fd}
+.authbox{width:min(100%,455px);padding:clamp(22px,5vw,40px);box-shadow:0 18px 64px #23376114}
+.authbox h1{font-size:28px;margin-top:8px}.authbox p{color:var(--dim)}
+.brandmark{background:var(--blue);display:grid;place-items:center;color:white;width:53px;height:53px;border-radius:16px;margin-bottom:22px}
+.authbox small{font-size:11px;letter-spacing:1.5px;font-weight:bold}
+.authbox form{display:grid;gap:10px;margin:21px 0}
+.authbox input{width:100%}.authbox a{display:block;margin-top:16px}
+.demoLink,.reportLink{padding:12px 16px;border-radius:10px;text-align:center}.reportLink{background:#f4f7fc}
+.adminLinks .chartTitle h2{margin:0!important}
 </style>
 </head>
-<body>
+<body class=locked>
+<div id=gate><small>Самбар ачаалж байна…</small></div>
 <div id=shade onclick="drawer(false)"></div>
 <nav aria-label="Үндсэн цэс">
 <div class=brand><svg width="40" height="40" viewBox="0 0 40 40"><rect width="40" height="40" rx="12" fill="#3768fa"/><path d="M4 20Q20 1 36 20Q20 39 4 20Z" fill="white"/><circle cx="20" cy="20" r="7" fill="#3262ef"/><path stroke="white" stroke-width="2.3" fill="none" d="M16 20l3 3 5-6"/></svg><div>Иргэдийн<em>ХЯНАЛТ</em></div></div>
@@ -147,7 +159,7 @@ footer{margin-top:28px;border-top:1px solid var(--edge);padding-top:18px;color:v
 <div><strong>Ерөнхийлөгчийн сонгууль 2027</strong><a href="https://montsame.mn/mn/article/DljOQP06wPsHyd_rkiGN5" target="_blank" rel="noreferrer">Санал авах өдөр · 2027.02.25 ↗</a></div>
 <span class=push></span>
 <button class=export aria-label="Тайлан татах" onclick="exportMenu()"><span data-icon="download"></span>Тайлан татах</button>
-<button id=teamButton class=primary onclick="login()">Нэвтрэх</button>
+<a id=directoryLink hidden href="/">Тайлангууд</a><button hidden id=teamButton class=primary onclick="login()">Нэвтрэх</button>
 </div></header>
 <main><div class=wrap>
 <div id=workspace></div>
@@ -202,7 +214,7 @@ function show(html){if(document.body)drawer(false);content.innerHTML=html;if(!mo
 function detail(i){let [n,a]=groups[i];show('<h2>'+esc(n)+'</h2>'+badge.textContent+'<p>'+a.length+' зар • '+fmt(sum(a))+'</p>'+a.map(r=>'<hr>'+r[2]+' · '+r[1]+' · '+fmt(r[3])+(demo?'':' <a rel="noopener noreferrer" target="_blank" rel="noopener noreferrer" href="'+esc(r[4])+'">Эх сурвалж ↗</a>')).join(''))}
 function method(){show('<h2>Эх сурвалж ба аргачлал</h2><p>Жишээ горим дахь бүх нэр, зар, дүн зохиомол. Бодит зар автоматаар татахгүй. <a href="https://www.facebook.com/ads/library/" target="_blank" rel="noopener noreferrer">Meta Ad Library ↗</a> зэрэг сангаас зарын эх сурвалжийг шалгана уу.</p><p>Нэг мөр нэг зар. Тухайн зарын нийт дүнг эхэлсэн сараар нь тооцно. Хувь нь сонгосон заруудын нийт зардалд эзлэх хэмжээ. Дундаж нь нийт дүнг зарын тоонд хуваасан утга.</p><p>Ижил зарыг давхар оруулахгүй. Дүн нь интервалаар өгөгдсөн бол яг дүн гэж бүртгэхгүй. Зар захиалагчийг тусад нь нягтална уу.</p>')}
 const $=id=>document.getElementById(id)
-const sections=['Тойм','Харьцуулах','Зарын сан','Санхүү','Мөрийн хөтөлбөр','Иргэдийн хяналт','Өгөгдөл','Шинжилгээ','Баг','Баримт','Өдрийн тайлан','Холболт']
+const sections=['Тойм','Харьцуулах','Зарын сан','Санхүү','Мөрийн хөтөлбөр','Иргэдийн хяналт','Өгөгдөл','Шинжилгээ','Админ самбар','Баримт','Өдрийн тайлан','Холболт']
 let current=0,extra={finance:[],promises:[],people:[],checks:[['2027-02-11','Жишээ мэдэгдэл · Зар бүрийн захиалагч тодорхой юу?','Баримт дутуу','Туршилтын бүртгэлд эх баримтын холбоос байхгүй.','','']]}
 const people=()=>[...new Set([...data.map(r=>r[0]),...extra.people.map(r=>r.name),...(poll?.results||[]).map(r=>r[0])])]
 const options=a=>a.map(n=>'<option>'+esc(n)+'</option>').join('')
@@ -243,6 +255,7 @@ function draw(){
  }else if(current===3||current===4){
  $('panel').innerHTML='<div class=row><select aria-label="Нэрээр шүүх" onchange="records()" id=person><option value="">Бүх нэр дэвшигч</option>'+options(people())+'</select><select aria-label="Ангилал" id=category onchange="records()"><option value="">Бүх ангилал</option>'+options([...new Set((current===3?extra.finance:extra.promises).map(r=>r[current===3?2:1]))])+'</select></div><div id=ledger></div>';records()
  }else if(current===5)report()
+ else if(publicSpace){$('panel').innerHTML=card('Нээлттэй өгөгдөл','<p>Нийтийн тайланг бүртгэлгүй татаж авна. Жишээ өгөгдөл нь бодит нэр дэвшигчдийн мэдээлэл биш.</p><div class=row><button onclick="exportMenu()">Тайлан татах</button><button onclick="method()">Аргачлал</button></div>')+sources()}
  else {$('panel').innerHTML=card('Өгөгдөл ба аргачлал','<p>Бүтэн багцыг JSON хэлбэрээр татаж, загварын дагуу засварлаад оруулна. Багийн горимд засварыг удирдлагын самбараас хадгална. Хувийн горимд зөвхөн энэ хөтөч дээр хадгална. Хувийн мэдээлэл оруулахгүй.</p><div class=row><button onclick="saveFile(bundle(),demo?\'example.json\':\'election.json\')">Багц татах</button><button class=editOnly onclick="upload()">Багц оруулах</button><button onclick="method()">Аргачлал</button><button class=localOnly onclick="clearLocal()">Түр өгөгдөл арилгах</button></div>')+card('Мэдээлэл шалгах','<p><a href="https://www.gec.gov.mn/">Сонгуулийн ерөнхий хороо ↗</a> · <a href="https://www.facebook.com/ads/library/">Meta Ad Library ↗</a> · <a href="https://adstransparency.google.com/">Google Ads Transparency Center ↗</a></p><small>Эдгээр сангийн хамрах хүрээ ялгаатай. Зар олдоогүй нь зардал гараагүйг батлахгүй. Рейтингийг зарын тоо, лайк, үзэлтээр тооцохгүй.</small>');teamBanner()}
 }
 function compare(){
@@ -277,11 +290,11 @@ function records(){
  }
 }
 function report(){
- $('panel').innerHTML=card('Баримттай мэдээлэл өгөх','<p>Нэр, утас, регистр болон бусдын хувийн мэдээллийг бүү оруул. Мэдээллийг нийтэд шууд харуулахгүй. Энэ нь албан ёсны гомдол хүлээн авах суваг биш.</p><form id=reportForm><select name=kind><option>Зар</option><option>Санхүү</option><option>Залруулга</option><option>Бусад</option></select><input name=url required type=url pattern="https://.+" placeholder="Баримтын https:// холбоос" maxlength=1024><textarea name=note required minlength=10 maxlength=2000 placeholder="Хэзээ, юу ажигласан бэ?"></textarea><button type=button onclick="draft()">Ноорог татах</button><button hidden id=submitTip class=primary>Шалгуулахаар илгээх</button><small id=tipState>Офлайн горимд зөвхөн ноорог татна.</small></form>')
+ $('panel').innerHTML=card('Баримттай мэдээлэл өгөх','<p>Нэр, утас, регистр болон бусдын хувийн мэдээллийг бүү оруул. Мэдээллийг нийтэд шууд харуулахгүй. Энэ нь албан ёсны гомдол хүлээн авах суваг биш.</p><form id=reportForm><select name=kind><option>Зар</option><option>Санхүү</option><option>Залруулга</option><option>Бусад</option></select><input name=url required type=url pattern="https://.+" placeholder="Баримтын https:// холбоос" maxlength=1024><textarea name=note required minlength=10 maxlength=2000 placeholder="Хэзээ, юу ажигласан бэ?"></textarea><button type=button onclick="draft()">Ноорог татах</button><button hidden id=submitTip class=primary>Шалгуулахаар илгээх</button><small id=tipState>Жишээ горимд зөвхөн ноорог татна. Нийтэлсэн тайлан дээр мэдээлэл илгээнэ.</small></form>')
  let form=$('reportForm'),status=$('tipState'),send=$('submitTip')
  send.style.display='none'
  window.draft=()=>{if(form.reportValidity())saveFile(Object.fromEntries(new FormData(form)),'report.json')}
- if(publicSpace){send.hidden=false;send.style.display='flex';status.textContent='Илгээсэн мэдээлэл хяналтын багийн санд хадгалагдана.'}
+ if(publicSpace?.slug){send.hidden=false;send.style.display='flex';status.textContent='Илгээсэн мэдээлэл хяналтын багийн санд хадгалагдана.'}
  form.onsubmit=async e=>{e.preventDefault();if(send.hidden)return
  send.disabled=true
  try{let r=await fetch('./api/public/'+publicSpace.slug+'/reports',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(Object.fromEntries(new FormData(form)))})
@@ -401,6 +414,7 @@ function drawer(open){
 }
 window.addEventListener?.('keydown',e=>{if(e.key==='Escape')drawer(false)})
 function go(page){
+ if(!team&&[8,11].includes(page))return
  drawer(false);current=page;draw();window.scrollTo(0,0)
 }
 function navItems(){
@@ -497,6 +511,7 @@ function csv(){
  const quote=v=>'"'+String(v??'').replace(/^([\s]*[=+@-])/,"'$1").replaceAll('"','""')+'"'
  saveFile('\uFEFF'+fields.map(r=>r.map(quote).join(',')).join('\r\n'),'analysis.csv')
 }
+const adminMode=location.pathname==='/admin'
 let sessionKey='',team=null,publicSpace='',loadedRev=0,dirty=false
 window.addEventListener?.('beforeunload',e=>{if(dirty){e.preventDefault();e.returnValue=true}})
 const roleNames={owner:'Эзэмшигч',editor:'Редактор',viewer:'Үзэгч'}
@@ -510,44 +525,78 @@ async function api(path,body,key=sessionKey){
  return res.json()
 }
 function login(){
- if(team){current=8;draw();return}
- if(location.protocol==='file:'){show('<h2>Багийн орчин</h2><p>Татсан файл дээр шинжилгээ, харьцуулалт, импорт ажиллана. Багийн эрх, хадгалалт, нийтлэлд сервер хэрэгтэй. Төслийн README.md зааврыг үзнэ үү.</p>');return}
- show('<h2>Багийн орчинд нэвтрэх</h2><p>Байгууллагын админаас олгосон хувийн түлхүүрээ оруулна уу. Хуудсыг дахин ачаалахад холболт дуусна.</p><input type=password id=access autocomplete=off placeholder="Нэвтрэх түлхүүр"><p id=loginError></p><button class=primary onclick="connect()">Нэвтрэх</button>')
+ if(team){go(8);return}
+ if(!adminMode){location.assign('/admin');return}
+ $('gate').hidden=false
+ $('gate').innerHTML='<section class="card authbox"><div class=brandmark>'+icon(9,29)+'</div><small>ИРГЭДИЙН ХЯНАЛТ · 2027</small><h1>Админ самбар</h1><p>Багийн хувийн түлхүүрээр нэвтэрнэ үү. Хуудас шинэчлэхэд нэвтрэх эрх хаагдана.</p><form id=adminForm><label for=access>Хувийн түлхүүр</label><input id=access type=password placeholder="Түлхүүрээ оруулна уу" required autocomplete=off><div id=loginError role=alert></div><button class=primary id=signIn>Нэвтрэх →</button></form><a href="/">← Нийтийн тайлан үзэх</a></section>'
+ $('adminForm').onsubmit=e=>{e.preventDefault();connect()}
 }
 async function connect(){
- const openTools=current===11
+ const key=$('access').value.trim()
+ $('signIn').disabled=true
+ $('loginError').textContent=''
  try{
- const key=$('access').value.trim(),info=await api('me',null,key)
+ const info=await api('me',null,key)
  const latest=info.head?await api('versions/'+info.head,null,key):null
- if(!modal.open||!$('access'))return
  connectionDraft={query:'',videos:''};lastConnection=null;connectedSources=[]
  team=info;sessionKey=key;loadedRev=info.head;publicSpace='';dirty=false
  if(latest)loadData(latest.data)
  else{demo=false;data=[];poll=null;extra={people:[],finance:[],promises:[],checks:[]};period.value=platform.value='';render()}
- $('access').value='';modal.close();content.innerHTML='';current=openTools?11:8;draw()
- }catch(e){$('loginError').textContent=e.message}
+ current=8;draw()
+ $('gate').innerHTML='';$('gate').hidden=true;document.body.classList.remove('locked')
+ }catch(e){sessionKey='';team=null;$('loginError').textContent=e.message;$('signIn').disabled=false}
 }
 function teamBanner(){
  $('workspace').innerHTML=team?'<b>'+esc(team.title)+' · '+roleNames[team.role]+'</b><span>'+esc(team.label)+' · v'+loadedRev+(dirty?' · Хадгалаагүй':'')+'</span><button onclick="login()">Удирдах</button><button class=push onclick="logout()">Гарах</button>':''
- $('teamButton').textContent=team?'Багийн самбар':'Нэвтрэх'
- $('teamButton').hidden=!!publicSpace
+ $('teamButton').textContent='Админ самбар'
+ $('teamButton').hidden=!team
  const readonly=!!publicSpace||team?.role==='viewer'
  for(const el of document.querySelectorAll?.('.editOnly')||[])el.hidden=readonly
  for(const el of document.querySelectorAll?.('.localOnly')||[])el.hidden=!!team||!!publicSpace
  $('reset').hidden=demo||!!team||!!publicSpace
  if(team)$('notice').textContent='Багийн хувийн орчин · Хадгалсан хувилбарыг эзэмшигч нийтэлнэ.'
- if(publicSpace)$('notice').textContent=publicSpace.title+' • Нийтэлсэн хувилбар v'+publicSpace.rev+' · Хадгалсан огноо '+publicSpace.created+' UTC'
+ if(publicSpace?.slug)$('notice').textContent=publicSpace.title+' • Нийтэлсэн хувилбар v'+publicSpace.rev+' · Хадгалсан огноо '+publicSpace.created+' UTC'
 }
 function logout(){
  if(!dirty||confirm('Хадгалаагүй өөрчлөлтөө орхих уу?')){dirty=false;location.href=location.pathname}
 }
+function adminCards(){
+ const html=[['Нэр дэвшигч',people().length,8],['Зарын тоо',data.length,2],['Нийтэлсэн',team.published?'v'+team.published:'—',10],['Хүлээгдэж буй','—',5]].map(([k,v,i],j)=>'<div class="card metric"><div class=row><span class=symbol style="background:'+accents[j]+'15;color:'+accents[j]+'">'+icon(i)+'</span>'+k+'</div><div class=num '+(j===3?'id=pendingCount':'')+'>'+v+'</div></div>').join('')
+ return '<div class=kpis>'+html+'</div><section class="card adminLinks"><div class=chartTitle><h2>Эх сурвалжийн холболт</h2><button class=primary onclick="go(11)">Нэгдсэн холболт →</button></div><div id=adminSources class=channels></div><p id=adminResult class=muted></p></section>'
+}
+async function updateAdmin(){
+ const box=$('adminSources'),msg=$('adminResult')
+ if(!box)return
+ try{
+ const status=await api('admin/status')
+ if(!box.isConnected)return
+ team.connections=status.connections
+ $('pendingCount').textContent=status.reports.pending||0
+ const cfg=status.connections
+ const entries=[['Facebook · Instagram',cfg.meta?'Серверийн түлхүүртэй':'Meta түлхүүр дутуу'],['YouTube',cfg.youtube?'Data API тохируулсан':'Нийтийн oEmbed'],['TikTok','Нийтийн oEmbed'],['AI тайлбар',cfg.ai?'Идэвхтэй':'Унтраалттай']]
+ box.innerHTML=entries.map(([name,n])=>'<div><b>'+name+'</b><small>'+n+'</small></div>').join('')
+ msg.textContent='Энэ нь тохиргооны төлөв. Хайлт хийхэд үйлчилгээний бодит хариу харагдана.'
+ if($('staff')){
+ $('staff').innerHTML=table(['Гишүүн','Эрх','Үйлдэл'],status.members.map(m=>[esc(m.label),roleNames[m.role],m.role==='owner'?'—':'<button class=revoke>Эрх цуцлах</button>']))
+ $('staff').querySelectorAll('tr').forEach((row,i)=>{
+ const btn=row.querySelector('button')
+ if(btn)btn.onclick=async()=>{
+ const label=status.members[i-1].label
+ if(!confirm(label+' гишүүний түлхүүрийг хүчингүй болгох уу?'))return
+ try{await api('admin/revoke',{label});await refreshTeam('Эрх цуцаллаа.')}catch(e){feedback(e.message)}
+ }
+ })
+ }
+ }catch(e){msg.textContent=e.message}
+}
 function manage(){
  if(!team){$('panel').innerHTML=card('Багийн самбар','<p>Тайлангийн хувилбар хадгалах, редакторын ажлыг хянах, нийтлэх болон иргэдийн мэдээллийг шалгах боломжтой.</p><button class=primary onclick="login()">Багийн орчинд нэвтрэх</button>');return}
  const owner=team.role==='owner',edit=team.role!=='viewer'
- const pub=team.published?'<a href="?space='+team.id+'" target="_blank" rel="noopener">Нийтийн тайлан v'+team.published+' ↗</a>':'Нийтлээгүй'
+ const pub=team.published?'<a href="/?space='+team.id+'" target="_blank" rel="noopener">Нийтийн тайлан v'+team.published+' ↗</a>':'Нийтлээгүй'
  const commands=edit?'<button onclick="entry()">＋ Бүртгэх</button><button onclick="upload()">Файл оруулах</button><button onclick="editBundle()">Багц засах</button><button class=primary onclick="commitDraft()">Хувилбар хадгалах</button>':''
  const history=team.versions.map(v=>[v.rev,esc(v.actor),v.created,'<button onclick="openRev('+v.rev+')">Нээх</button>',owner?'<button onclick="release('+v.rev+')">Нийтлэх</button>':''])
- $('panel').innerHTML=card('Тайлангийн удирдлага','<div class=row>'+pub+(owner&&team.published?'<button onclick="release(0)">Нийтлэл буцаах</button>':'')+'</div><p>Нээсэн v'+loadedRev+' · Сүүлийн v'+team.head+' · '+(dirty?'Хадгалаагүй засвартай':'Засваргүй')+'</p><div class=row>'+commands+'<button onclick="saveFile(bundle(),\'backup.json\')">Багц татах</button><button onclick="refreshTeam()">Шинэчлэх</button></div><p id=feedback role=status></p>')+card('Хувилбарууд',table(['Хувилбар','Зассан','UTC','Үзэх',''],history))+(edit?card('Иргэдийн мэдээлэл','<button onclick="queue()">Хүлээгдэж буй мэдээлэл</button><div id=inbox></div>'):'')+card('Үйлдлийн түүх',table(['Хэрэглэгч','Үйлдэл','UTC'],team.events.map(e=>[esc(e.actor),esc(e.action),e.created])))
+ $('panel').innerHTML=(edit?adminCards():'')+card('Тайлангийн удирдлага','<div class=row>'+pub+(owner&&team.published?'<button onclick="release(0)">Нийтлэл буцаах</button>':'')+'</div><p>Нээсэн v'+loadedRev+' · Сүүлийн v'+team.head+' · '+(dirty?'Хадгалаагүй засвартай':'Засваргүй')+'</p><div class=row>'+commands+'<button onclick="saveFile(bundle(),\'backup.json\')">Багц татах</button><button onclick="refreshTeam()">Шинэчлэх</button></div><p id=feedback role=status></p>')+card('Хувилбарууд',table(['Хувилбар','Зассан','UTC','Үзэх',''],history))+(edit?card('Иргэдийн мэдээлэл','<button onclick="queue()">Хүлээгдэж буй мэдээлэл</button><div id=inbox></div>'):'')+(owner?card('Гишүүдийн эрх','<div id=staff></div>'):'')+card('Үйлдлийн түүх',table(['Хэрэглэгч','Үйлдэл','UTC'],team.events.map(e=>[esc(e.actor),esc(e.action),e.created])))
+ if(edit)updateAdmin()
 }
 function editBundle(){upload();$('raw').value=JSON.stringify(bundle(),null,2)}
 function feedback(message){if($('feedback'))$('feedback').textContent=message}
@@ -574,7 +623,7 @@ async function queue(){
  catch(e){feedback(e.message)}
 }
 async function reviewTip(id,state){
- try{await api('reports/'+id+'/'+state,{});await queue()}catch(e){feedback(e.message)}
+ try{await api('reports/'+id+'/'+state,{});await queue();await updateAdmin()}catch(e){feedback(e.message)}
 }
 function entry(kind='people'){
  if(publicSpace||team?.role==='viewer')return
@@ -635,7 +684,7 @@ function dayPage(){
  const days=[...new Set([...data.map(r=>r[2]),...(extra.checks||[]).map(c=>c[0])])].sort().reverse()
  $('panel').innerHTML=card('Өдрийн тайлан','<div class=row><input id=dayInput type=date aria-label="Тайлангийн өдөр" value="'+(days[0]||'2027-02-25')+'" onchange="dayResult()"><select id=dayList aria-label="Бүртгэлтэй өдрүүд" onchange="dayInput.value=this.value;dayResult()"><option value="" disabled selected>Бүртгэлтэй өдрүүд</option>'+options(days)+'</select><button onclick="window.print()">PDF / Хэвлэх</button><button onclick="saveFile(dayResult(),\'daily.json\')">JSON татах</button></div><p class=muted>Зар эхэлсэн огноогоор бүх сувгийг нэгтгэж өмнөх хуанлийн өдөртэй харьцуулна. Бүртгэлгүй өдөрт дүн тооцохгүй.</p>')+'<div id=dayBody></div><div id=dailyArchive></div>'
  dayResult()
- if(publicSpace)archiveDays()
+ if(publicSpace?.slug)archiveDays()
 }
 async function archiveDays(){
  const target=$('dailyArchive')
@@ -738,23 +787,40 @@ function prepareAd(source){
  form.namedItem('name').value=''
  $('entryError').textContent='Нэр дэвшигч, суваг, дүнг баримтаар баталгаажуулж бөглөнө үү. Нэг зарыг давхар оруулахгүй.'
 }
+function gatePage(title,body){
+ $('gate').innerHTML='<section class="card authbox"><div class=brandmark>'+icon(0,29)+'</div><small>ИРГЭДИЙН ХЯНАЛТ · 2027</small><h1>'+esc(title)+'</h1>'+body+'</section>'
+}
 async function start(){
- const slug=new URLSearchParams(location.search).get('space')
- if(slug){
- document.querySelector("nav").hidden=true
- try{
- if(!/^[a-z0-9-]{1,48}$/.test(slug))throw Error()
- const result=await api('public/'+slug)
- publicSpace={...result,slug};loadData(result.data);document.querySelector('nav').hidden=false
- }catch{document.querySelector('header').hidden=true;document.querySelector('main').innerHTML=card('Тайлан нээлттэй биш','Нийтэлсэн хувилбар олдсонгүй.');document.querySelector('nav').hidden=true}
- return
+ const params=new URLSearchParams(location.search)
+ if(adminMode){login();return}
+ publicSpace={sample:true}
+ const slug=params.get('space')
+ if(!slug&&(location.protocol==='file:'||params.get('demo')==='1')){
+  render()
+ }else{
+  try{
+   const directory=await api('directory')
+   if(!slug&&!directory.reports.length){
+    gatePage('Сонгуулийн хяналт','<p>Одоогоор нийтэлсэн тайлан алга. Жишээ самбарыг бүртгэлгүй үзэж болно.</p><a class="primary demoLink" href="/?demo=1">Жишээ самбар үзэх →</a>')
+    return
+   }
+   if(!slug&&directory.reports.length>1){
+    gatePage('Нийтийн тайлангууд',directory.reports.map(r=>'<a class=reportLink href="/?space='+encodeURIComponent(r.id)+'">'+esc(r.title)+' · v'+r.rev+' ↗</a>').join(''))
+    return
+   }
+   const id=slug||directory.reports[0].id
+   if(!/^[a-z0-9-]{1,48}$/.test(id))throw Error()
+   const result=await api('public/'+id)
+   publicSpace={...result,slug:id}
+   loadData(result.data)
+   if(directory.reports.length>1)$('directoryLink').hidden=false
+  }catch{
+   gatePage('Тайланг нээж чадсангүй','<p>Нийтлэл буцаагдсан эсвэл сервертэй холбогдсонгүй.</p><a href="/">Нийтийн тайлан руу буцах</a><a href="/?demo=1">Жишээ самбар үзэх</a>')
+   return
+  }
  }
- try{let saved=localStorage.getItem('irged.v2');if(saved){loadData(JSON.parse(saved));return}}catch{}
- render()
- if(location.protocol.startsWith('http'))try{
- const r=await fetch('./election.json',{cache:'no-store'})
- if(r.ok&&demo&&!team&&!publicSpace)loadData(await r.json())
- }catch{}
+ $('gate').hidden=true
+ document.body.classList.remove('locked')
 }
 start()
 </script></body></html>
