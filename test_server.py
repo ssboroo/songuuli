@@ -269,3 +269,26 @@ class SpendTests(unittest.TestCase):
             b["ads"][0][12]={**m,**change}
             with self.assertRaises(server.HTTPException):
                 server.validate(b)
+
+class ScheduledSpend(unittest.TestCase):
+    def test_refresh(self):
+        import scheduler,os,services
+        from unittest.mock import patch
+        with tempfile.TemporaryDirectory() as tmp, patch.object(server,"DB",tmp+"/spend.db"), \
+             patch.dict(os.environ,APIFY_TOKEN="private-key",APIFY_SYNC="1"),patch("services.httpx.post") as post:
+            server.initialize()
+            r=dict(type="advertiser",country="MN",pageId="123",pageName="Sample",reportDate="2025-04-01",
+                   currency="USD",amountSpent=100,amountSpentIsUpperBound=True,numberOfAds=2)
+            post.return_value.json.side_effect=[[dict(r,timePreset=p)] for p in services.REPORT_PERIODS]
+            scheduler.sync_spend()
+            scheduler.sync_spend()
+            self.assertEqual(post.call_count,2)
+            response=TestClient(server.app).get("/api/mn-spend")
+            self.assertNotIn("private-key",response.text)
+            self.assertTrue(response.json()[0]["latest"]["rows"][0]["upper"])
+            with patch("services.today",return_value=services.today()+services.timedelta(days=1)):
+                post.return_value.json.side_effect=[[],[dict(r,country="US",timePreset="last_90_days")]]
+                scheduler.sync_spend()
+                for item in server.mn_spend():
+                    self.assertEqual(item["attempt"]["state"],"failed")
+                    self.assertEqual(item["latest"]["date"],"2025-04-01")

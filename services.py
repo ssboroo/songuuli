@@ -71,7 +71,7 @@ def apify_ads(query,token):
         response=httpx.post(
             "https://api.apify.com/v2/acts/codepoetry~facebook-ad-library-scraper/run-sync-get-dataset-items",
             headers={"Authorization":"Bearer "+token},
-            params={"timeout":45,"maxTotalChargeUsd":"0.06"},json=payload,timeout=55)
+            params={"timeout":180,"maxTotalChargeUsd":"0.06"},json=payload,timeout=210)
         response.raise_for_status()
         rows=response.json()
         if not isinstance(rows,list):
@@ -213,4 +213,53 @@ def video_metadata(link):
                           author=str(item.get("author_name") or "Зохиогчийн мэдээлэл ирээгүй")[:200])
         return result
     except (ImportError,httpx.HTTPError,KeyError,ValueError,TypeError,AttributeError):
+        raise HTTPException(502) from None
+
+REPORT_PERIODS=("yesterday","last_90_days")
+
+def mn_report(period):
+    """Read only public advertiser rows. Keep Meta's small-spend ceiling explicit."""
+    token=os.getenv("APIFY_TOKEN")
+    if not token or period not in REPORT_PERIODS:
+        raise HTTPException(503)
+    try:
+        response=httpx.post(
+            "https://api.apify.com/v2/acts/automation_craft~meta-ad-spend-scraper/run-sync-get-dataset-items",
+            headers={"Authorization":"Bearer "+token},
+            params={"timeout":180,"maxTotalChargeUsd":"0.03"},
+            json=dict(mode="advertisers",countries=["MN"],timePreset=period,maxRows=50,sortBy="spend"),
+            timeout=210)
+        response.raise_for_status()
+        records=response.json()
+        if not isinstance(records,list):
+            raise ValueError()
+        found={}
+        dates=set()
+        for r in records:
+            if r.get("type")!="advertiser":
+                continue
+            d=datetime.strptime(r["reportDate"],"%Y-%m-%d").date()
+            value=amount(r["amountSpent"])
+            cap=r["amountSpentIsUpperBound"]
+            if (r["country"]!="MN" or r["timePreset"]!=period or d>today()
+                or not re.fullmatch("[A-Z]{3}",r["currency"]) or type(cap)!=bool
+                or value is None or isinstance(r["amountSpent"],bool)
+                or type(r["numberOfAds"])!=int or r["numberOfAds"]<1
+                or not isinstance(r["pageName"],str) or not r["pageName"].strip()
+                or not re.fullmatch(r"[0-9]+",str(r["pageId"]))):
+                raise ValueError()
+            dates.add(d.isoformat())
+            page=str(r["pageId"])
+            payer=str(r.get("disclaimer") or "")[:500]
+            name=r["pageName"][:500]
+            key=(page,name,payer,r["currency"])
+            row=dict(pageId=page,page=name,payer=payer,amount=value,upper=cap,
+                     currency=r["currency"],ads=r["numberOfAds"])
+            if key in found and found[key]!=row:
+                raise ValueError()
+            found[key]=row
+        if len(dates)!=1:
+            raise ValueError()
+        return dict(period=period,date=dates.pop(),rows=list(found.values())[:50])
+    except (httpx.HTTPError,KeyError,ValueError,TypeError,AttributeError):
         raise HTTPException(502) from None

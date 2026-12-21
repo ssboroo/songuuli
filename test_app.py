@@ -25,6 +25,16 @@ class TestSite(unittest.TestCase):
                 page.set_default_timeout(4000)
                 errors=[]
                 page.on('pageerror',lambda e:errors.append(str(e)))
+                import json
+                with server.database() as db:
+                    row=dict(pageId="123",page="Test",payer="",amount=100,upper=True,currency="USD",ads=2)
+                    db.execute("INSERT INTO spend_reports VALUES(?,?,?)",("yesterday","2026-01-01",
+                               json.dumps(dict(date="2026-01-01",rows=[row]))))
+                page.goto(base+'/?spend=mn')
+                page.wait_for_selector('#mnRows tbody tr')
+                self.assertIn('≤ 100 USD',page.locator('#mnRows').inner_text())
+                page.fill('#mnQuery','no match')
+                self.assertEqual(page.locator('#mnRows tbody tr').count(),0)
                 page.goto(base)
                 page.wait_for_selector('.demoLink')
                 self.assertFalse(page.locator('#teamButton').is_visible())

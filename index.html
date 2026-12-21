@@ -319,7 +319,7 @@ function draw(){
  for(const [i,key] of ['one','two'].entries())if(people().includes(previousNames[i]))$(key).value=previousNames[i]
  compare()
  }else if(current===2){
- $('panel').innerHTML='<div class=row><select id=payFilter aria-label="Төлбөр төлөгч" onchange="archive()"><option value="">Бүх зар</option><option value="unknown">Төлбөр төлөгч тодорхойгүй</option><option value="pending">Тулгаагүй</option></select><input id=query type=search oninput="archive()" placeholder="Нэр, захиалагч, сэдэв, бүсээр хайх"><select id=order onchange="archive()"><option>Сүүлийн зар</option><option>Өндөр зардал</option></select><button onclick="downloadData(filtered)">JSON татах</button></div><div id=archiveList></div>'
+ $('panel').innerHTML=reportLink()+'<div class=row><select id=payFilter aria-label="Төлбөр төлөгч" onchange="archive()"><option value="">Бүх зар</option><option value="unknown">Төлбөр төлөгч тодорхойгүй</option><option value="pending">Тулгаагүй</option></select><input id=query type=search oninput="archive()" placeholder="Нэр, захиалагч, сэдэв, бүсээр хайх"><select id=order onchange="archive()"><option>Сүүлийн зар</option><option>Өндөр зардал</option></select><button onclick="downloadData(filtered)">JSON татах</button></div><div id=archiveList></div>'
  $('query').value=previousQuery;$('order').selectedIndex=previousOrder;archive()
  }else if(current===3||current===4){
  $('panel').innerHTML='<div class=row><select aria-label="Нэрээр шүүх" onchange="records()" id=person><option value="">Бүх нэр дэвшигч</option>'+options(people())+'</select><select aria-label="Ангилал" id=category onchange="records()"><option value="">Бүх ангилал</option>'+options([...new Set((current===3?extra.finance:extra.promises).map(r=>r[current===3?2:1]))])+'</select></div><div id=ledger></div>';records()
@@ -808,7 +808,7 @@ function toolsPage(){
  const cfg=team.connections||{}
  const ai=team.role==='owner'&&cfg.ai&&loadedRev&&!dirty&&data.length
  const channels=[['Facebook · Instagram',cfg.apify?'Apify · тохируулсан':cfg.meta?'Meta түлхүүртэй':'Түлхүүр шаардлагатай'],['YouTube',cfg.youtube?'Data API':'Нийтийн oEmbed'],['TikTok','Нийтийн oEmbed']]
- root.innerHTML=card('Нэгдсэн холболт','<div class=channels>'+channels.map(([s,v])=>'<div><b>'+s+'</b><small>'+v+'</small></div>').join('')+'</div>'+
+ root.innerHTML=reportLink()+card('Нэгдсэн холболт','<div class=channels>'+channels.map(([s,v])=>'<div><b>'+s+'</b><small>'+v+'</small></div>').join('')+'</div>'+
  '<form id=connectionForm><label>Facebook, Instagram зарын хайлт<input id=netQuery maxlength=100 minlength=2 placeholder="Нэр эсвэл түлхүүр үг"></label>'+
  '<label>YouTube, TikTok бичлэгийн холбоосууд<textarea id=netVideos placeholder="Нэг мөрөнд нэг HTTPS холбоос · 10 хүртэл"></textarea></label>'+
  '<div class=row><button type=button id=fromAds>Бүртгэлээс холбоос авах</button><button type=button id=resetConnection class=plain>Цэвэрлэх</button></div>'+
@@ -874,9 +874,29 @@ function prepareAd(source){
 function gatePage(title,body){
  $('gate').innerHTML='<section class="card authbox"><div class=brandmark>'+icon(0,29)+'</div><small>ИРГЭДИЙН ХЯНАЛТ · 2027</small><h1>'+esc(title)+'</h1>'+body+'</section>'
 }
+function reportLink(){
+ return '<a class=reportLink href="/?spend=mn" target="_blank" rel="noopener">Монгол · Meta зарын зардал ↗</a>'
+}
+async function mnSpend(){
+ $('gate').innerHTML='<section class=card style="width:min(1080px,90vw);min-width:0"><a href="/">← Нүүр</a><h1>Монгол · Meta зарын зардал</h1><p>Нийгэм, сонгууль, улс төрийн зар · Хуудас болон төлбөр төлөгчөөр · Тайлан тус бүрт 50 хүртэл мөр</p><div class=row><select id=mnPeriod aria-label="Тайлангийн хугацаа"><option value=yesterday>Нэг өдөр</option><option value=last_90_days>90 хоног</option></select><input id=mnQuery type=search placeholder="Хуудас, төлөгчөөр хайх"><a href="https://www.facebook.com/ads/library/report/?country=MN" target="_blank" rel="noopener">Meta тайлан ↗</a></div><div id=mnRows>Тайлан уншиж байна…</div><p>≤ нь дээд хязгаар. Дэмжигчдийн хуудасны төлбөрийг тухайн хүний хувийн зардалд тооцохгүй. Тайлангуудын хугацаа давхцаж болох тул дүнг хооронд нь нэмэхгүй.</p></section>'
+ const out=$('mnRows')
+ try{
+  const reports=await api('mn-spend',null,'')
+  function update(){
+   const {latest,attempt}=reports.find(x=>x.period===$('mnPeriod').value)
+   const status=attempt?'<small>Татах оролдлого · '+esc(attempt.day)+' · '+({ok:'Амжилттай',running:'Дуусаагүй',failed:'Алдаа гарсан'}[attempt.state]||'—')+'</small>':''
+   if(!latest){out.innerHTML='<p>Тайлан хараахан ирээгүй.</p>'+status;return}
+   const q=$('mnQuery').value.trim().toLowerCase()
+   const rows=latest.rows.filter(x=>(x.page+' '+x.payer).toLowerCase().includes(q))
+   out.innerHTML='<h2>Тайлангийн огноо · '+esc(latest.date)+'</h2>'+status+'<p>'+rows.length+' / '+latest.rows.length+' мөр · Apify / Meta Ad Library Report</p>'+table(['Хуудас','Төлбөр төлөгч','Зар','Зардал','Эх сурвалж'],rows.map(x=>[esc(x.page),esc(x.payer||'Тодорхойгүй'),x.ads,'<b>'+(x.upper?'≤ ':'')+x.amount.toLocaleString('en-US')+' '+esc(x.currency)+'</b>',x.pageId==='0'?'—':link('https://www.facebook.com/ads/library/?active_status=all&ad_type=political_and_issue_ads&country=MN&view_all_page_id='+encodeURIComponent(x.pageId))]))
+  }
+  $('mnPeriod').onchange=update;$('mnQuery').oninput=update;update()
+ }catch{out.textContent='Тайланг уншиж чадсангүй.'}
+}
 async function start(){
  const params=new URLSearchParams(location.search)
  if(adminMode){login();return}
+ if(params.get('spend')==='mn')return mnSpend()
  publicSpace={sample:true}
  const slug=params.get('space')
  if(!slug&&(location.protocol==='file:'||params.get('demo')==='1')){
@@ -885,11 +905,11 @@ async function start(){
   try{
    const directory=await api('directory')
    if(!slug&&!directory.reports.length){
-    gatePage('Сонгуулийн хяналт','<p>Одоогоор нийтэлсэн тайлан алга. Жишээ самбарыг бүртгэлгүй үзэж болно.</p><a class="primary demoLink" href="/?demo=1">Жишээ самбар үзэх →</a>')
+    gatePage('Сонгуулийн хяналт',reportLink()+'<p>Одоогоор нийтэлсэн тайлан алга. Жишээ самбарыг бүртгэлгүй үзэж болно.</p><a class="primary demoLink" href="/?demo=1">Жишээ самбар үзэх →</a>')
     return
    }
    if(!slug&&directory.reports.length>1){
-    gatePage('Нийтийн тайлангууд',directory.reports.map(r=>'<a class=reportLink href="/?space='+encodeURIComponent(r.id)+'">'+esc(r.title)+' · v'+r.rev+' ↗</a>').join(''))
+    gatePage('Нийтийн тайлангууд',reportLink()+directory.reports.map(r=>'<a class=reportLink href="/?space='+encodeURIComponent(r.id)+'">'+esc(r.title)+' · v'+r.rev+' ↗</a>').join(''))
     return
    }
    const id=slug||directory.reports[0].id

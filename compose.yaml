@@ -20,6 +20,9 @@ services:
     build: .
     restart: unless-stopped
     command: ["python", "scheduler.py"]
+    environment:
+      APIFY_TOKEN: ${APIFY_TOKEN:-}
+      APIFY_SYNC: ${APIFY_SYNC:-1}
     volumes: [data:/data]
     depends_on:
       app:

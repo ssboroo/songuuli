@@ -21,6 +21,8 @@ DB = os.getenv("SONGUULI_DB", str(ROOT / "workspaces.sqlite3"))
 app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
 ROLES = ("owner", "editor", "viewer")
 SCHEMA = """
+CREATE TABLE IF NOT EXISTS spend_runs(day TEXT,period TEXT,state TEXT,PRIMARY KEY(day,period));
+CREATE TABLE IF NOT EXISTS spend_reports(period TEXT,report_date TEXT,body TEXT,PRIMARY KEY(period,report_date));
 CREATE TABLE IF NOT EXISTS daily(
  space TEXT,rev INTEGER,day TEXT,body TEXT,PRIMARY KEY(space,rev,day));
 CREATE TABLE IF NOT EXISTS summaries(
@@ -343,7 +345,7 @@ def reserve_lookups(user, videos=0, meta=False):
 async def isolated_call(source, fn, *args):
     from starlette.concurrency import run_in_threadpool
     try:
-        value=await asyncio.wait_for(run_in_threadpool(fn,*args),timeout=65 if source=="Meta" else 40)
+        value=await asyncio.wait_for(run_in_threadpool(fn,*args),timeout=225 if source=="Meta" else 40)
         return dict(source=source,status="ok",data=value)
     except HTTPException as exc:
         code=exc.status_code
@@ -453,6 +455,17 @@ def summarize(rev:int,request:Request):
     with database() as db:
         db.execute("INSERT OR IGNORE INTO summaries VALUES(?,?,?)",
                    (u["space"],rev,json.dumps(result,ensure_ascii=False)))
+    return result
+
+@app.get("/api/mn-spend")
+def mn_spend():
+    result=[]
+    with database() as db:
+        for p in services.REPORT_PERIODS:
+            row=db.execute("SELECT body FROM spend_reports WHERE period=? ORDER BY report_date DESC LIMIT 1",(p,)).fetchone()
+            job=db.execute("SELECT day,state FROM spend_runs WHERE period=? ORDER BY day DESC LIMIT 1",(p,)).fetchone()
+            result.append(dict(period=p,latest=json.loads(row[0]) if row else None,
+                               attempt=dict(job) if job else None))
     return result
 
 @app.get("/healthz")
